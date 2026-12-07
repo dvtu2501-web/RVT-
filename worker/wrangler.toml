@@ -1,0 +1,18 @@
+# Cấu hình cho cách deploy bằng dòng lệnh (wrangler). Nếu deploy qua trang web Cloudflare thì không cần file này.
+name = "rrl-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Đổi thành địa chỉ Cloudflare Pages của bạn sau khi deploy app
+ALLOWED_ORIGIN = "https://revit-residence-lab.pages.dev"
+DAILY_AI_LIMIT = "200"
+
+[[kv_namespaces]]
+binding = "RRL_KV"
+# Dán id của namespace sau khi chạy: npx wrangler kv namespace create RRL_KV
+id = "DAN_ID_KV_VAO_DAY"
+
+# Secret không ghi ở đây. Đặt bằng:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put APP_TOKEN

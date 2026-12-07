@@ -1,0 +1,22 @@
+{
+ "name": "Revit Residence Lab",
+ "short_name": "Revit Lab",
+ "description": "Tự học Revit 2027 trong 28 tuần để triển khai hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ.",
+ "lang": "vi",
+ "start_url": "./#lo-trinh",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#7d0a0c",
+ "theme_color": "#7d0a0c",
+ "icons": [
+  {"src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+  {"src": "logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "logo-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ],
+ "shortcuts": [
+  {"name": "Từ điển thuật ngữ", "url": "./#tu-dien", "icons": [{"src": "logo-192.png", "sizes": "192x192"}]},
+  {"name": "Tra mã BEP", "url": "./#tra-ma", "icons": [{"src": "logo-192.png", "sizes": "192x192"}]},
+  {"name": "Checklist phát hành", "url": "./#phat-hanh", "icons": [{"src": "logo-192.png", "sizes": "192x192"}]}
+ ]
+}

@@ -1,0 +1,20 @@
+# Dự án hiện chưa dùng git. File này để sẵn: nếu sau này chạy "git init",
+# các file dưới đây sẽ không bao giờ bị commit.
+
+# Bảng mã BEP: chỉ nằm trong KV của Worker
+worker/bep-codes.json
+bep-codes.json
+
+# Khóa, mã riêng, biến môi trường cục bộ
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.key
+*.pem
+secrets*.txt
+*token*.txt
+
+# File tạm của wrangler, Node.js
+.wrangler/
+node_modules/
