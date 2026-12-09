@@ -180,14 +180,14 @@ Làm trong **cửa sổ ẩn danh** (Ctrl+Shift+N) để trình duyệt không d
   1. Mở địa chỉ app.
   2. Ở màn hình đỏ có logo, nhập địa chỉ Worker (nếu bỏ qua bước 11) và mã riêng.
   3. Bấm **Mở app**.
-- **Kết quả đúng:** vào được trang Lộ trình, góc dưới hiện "Đã mở app. Máy này sẽ nhớ mã."
+- **Kết quả đúng:** vào được màn **Hôm nay**, góc dưới hiện "Đã mở app. Máy này sẽ nhớ mã."
   - Sai mã: app báo "Mã riêng không đúng".
   - Lỗi "Không gọi được Worker": xem lại bước 13.
 
 **18. Cài thành app**
 
 - **Bấm:**
-  - **Windows, Android (Chrome, Edge):** nút **Cài app** trên thanh thẻ.
+  - **Windows, Android (Chrome, Edge):** nút **Cài app vào máy** ở mục **Cài đặt** (có thể phải chờ vài giây sau lần mở đầu).
   - **iPhone, iPad (Safari):** nút Chia sẻ › **Thêm vào Màn hình chính**.
 - **Kết quả đúng:** màn hình chính có icon đỏ hình nhà phấn trắng. Mở icon thì app chạy toàn màn hình, thanh trên màu đỏ đậm.
 
@@ -198,7 +198,7 @@ Làm trong **cửa sổ ẩn danh** (Ctrl+Shift+N) để trình duyệt không d
 | Muốn đổi | Làm thế nào |
 | --- | --- |
 | Bảng mã BEP | Sửa `worker/bep-codes.json`, rồi vào KV `RRL_KV` › dòng `bep` › **Edit**, dán nội dung mới. Không cần deploy lại. |
-| Từ điển, bài học | Sửa `app/gloss.js` hoặc `app/data.js`. Tăng số trong `VER` ở `app/sw.js` (ví dụ `rrl-v4` thành `rrl-v5`). Rồi vào dự án Pages › **Create deployment** và kéo lại thư mục `app`. |
+| Từ điển, bài học | Sửa `app/gloss.js` hoặc `app/data.js` (code giao diện nằm trong `app/js/` và `app/css/`). Tăng số trong `VER` ở `app/sw.js` (ví dụ `rrl-v8` thành `rrl-v9`). Rồi vào dự án Pages › **Create deployment** và kéo lại thư mục `app`. |
 | Code Worker | Worker › **Edit code**, dán bản mới của `worker/worker.js`, rồi **Deploy**. |
 | Lộ mã riêng, quên mã, mất điện thoại | Tạo mã mới (bước 2), sửa secret `APP_TOKEN` (bước 8). Các máy cũ sẽ tự hiện màn hình nhập mã; nhập mã mới là xong. Tiến độ không mất. |
 | Lộ khóa Anthropic | Xóa khóa đó ở console.anthropic.com, tạo khóa mới, rồi sửa secret `ANTHROPIC_API_KEY`. |
@@ -214,14 +214,14 @@ Làm trong **cửa sổ ẩn danh** (Ctrl+Shift+N) để trình duyệt không d
 | "Đã dùng hết … lượt hỏi gia sư hôm nay" | Hỏi tiếp sau 0 giờ, hoặc tăng `DAILY_AI_LIMIT`. |
 | iPhone hỏi lại mã sau nhiều ngày không mở | Safari tự xóa dữ liệu trang web ít dùng. Nhập lại mã, tiến độ tải về từ Worker. Cài app ra màn hình chính (bước 18) để tránh. |
 
-Đừng nhập mã riêng trên máy công cộng. Nếu lỡ nhập, bấm Cài đặt › **Xóa mã khỏi máy này** trước khi rời máy.
+Đừng nhập mã riêng trên máy công cộng. Nếu lỡ nhập, bấm Cài đặt › **Kết nối máy chủ (nâng cao)** › **Ngắt kết nối máy này** trước khi rời máy.
 
 **Giới hạn cần biết:**
 
 - Không dùng Cloudflare Access, nên ai biết địa chỉ app vẫn tải được lộ trình, từ điển, trang pháp lý và vài tên mẫu (ví dụ `WA_M15-CAH90-M15`) trong bài học.
 - Bảng mã BEP đầy đủ, gia sư AI và tiến độ đồng bộ thì cần mã riêng mới dùng được.
 
-**Git:** thư mục dự án hiện chưa dùng git. File `.gitignore` đã liệt kê sẵn `bep-codes.json` và các file khóa, nên nếu sau này bạn chạy `git init`, các file đó sẽ không bị commit.
+**Git:** thư mục dự án đã dùng git (chưa có remote). File `.gitignore` đã liệt kê `bep-codes.json`, các file khóa và `.claude/settings.local.json`, nên các file đó không bị commit.
 
 ---
 
@@ -235,22 +235,22 @@ Làm trên app thật, sau bước 17.
   - Màn hình nhập mã có logo kèm tên trên nền đỏ.
   - Icon cài trên điện thoại là logo đỏ.
 - [ ] **Từ điển:**
-  - Thẻ **Từ điển** hiện "65 / 65 thuật ngữ", chia 9 nhóm từ Cơ bản đến Hồ sơ.
+  - Mục **Tra cứu** › tab **Thuật ngữ (65)** hiện đủ 65 thuật ngữ, chia 9 nhóm từ Cơ bản đến Hồ sơ.
   - Gõ `khung ten` (không dấu) ra **Title Block**.
-  - Bấm nút nhóm "Hồ sơ" chỉ còn 8 thuật ngữ.
+  - Chọn nhóm "Hồ sơ" chỉ còn 8 thuật ngữ.
 - [ ] **Gạch chân thuật ngữ:**
-  - Mở tuần 1: có dòng "Mới bắt đầu với Revit? Chạm vào chữ gạch chân để xem nghĩa."
+  - Mở tuần 1: có dòng "Mới bắt đầu với Revit? Chạm vào chữ gạch chấm để xem nghĩa."
   - Các chữ View, Category, Family… có gạch chân chấm, mỗi chữ chỉ một lần.
-  - Chạm vào thì hiện khung giải thích; phím **Esc** hoặc nút **×** đóng khung.
+  - Chạm vào thì nghĩa hiện ở ngăn **Thuật ngữ** (cột phải hoặc ngăn đè); phím **Esc** đóng ngăn.
   - Tuần 4 không còn dòng nhắc.
 - [ ] **Gia sư AI:**
   - Ở tuần 2, hỏi "Level là gì?": câu trả lời bằng lời thường, có dạng "Level (cao độ tầng)", có so sánh với AutoCAD.
   - Bấm **Tạo 3 câu trắc nghiệm**: ra 3 câu, chọn đáp án thì hiện giải thích và điểm.
 - [ ] **Bảng mã BEP:**
-  - Thẻ **Tra mã BEP** hiện 6 nhóm; gõ `thạch cao` ra PAL và CG.
+  - **Tra cứu** › tab **Mã BEP** hiện 6 nhóm; gõ `thạch cao` hoặc `thach cao` ra PAL và CG.
   - Bước 14 báo 404, bước 16 báo 401.
-  - Vào Cài đặt › **Xóa mã khỏi máy này** thì app quay lại màn hình nhập mã và thẻ Tra mã không còn bảng.
+  - Vào Cài đặt › **Kết nối máy chủ (nâng cao)** › **Ngắt kết nối máy này** thì app quay lại màn hình nhập mã và tab Mã BEP không còn bảng.
 - [ ] **Đồng bộ:**
   - Trên máy A, tích một việc và viết một ghi chú.
   - Trên máy B, mở app (đã nhập mã) và bấm Cài đặt › **Đồng bộ ngay**: việc và ghi chú đó hiện ra.
-  - Tắt mạng máy B rồi tích thêm một việc: góc trên báo "Offline · đã lưu trên máy". Bật mạng lại thì báo "Đã đồng bộ".
+  - Tắt mạng máy B rồi tích thêm một việc: góc trên báo "Không có mạng" (khổ rộng ghi "Không có mạng, tiến độ vẫn lưu trên máy"). Bật mạng lại thì báo "Đã đồng bộ".

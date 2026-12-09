@@ -8,8 +8,11 @@ App tự học Revit 2027 trong 28 tuần (tuần 0–27, 93 việc) để tri�
 
 ```
 app/                  Trang tĩnh, deploy lên Cloudflare Pages
-  index.html, style.css
-  app.js              Lộ trình, khung tên, tra mã, pháp lý, checklist, gia sư, đồng bộ, nhắc học
+  index.html          Khung trang, các màn hình
+  css/                tokens (màu, cỡ chữ), bố cục, thành phần, từng màn
+  js/                 ES module, không cần build: main (khởi động), state (lưu và gộp tiến độ),
+                      sync (Worker), router, today, map, lookup, bep, law, release,
+                      tutor (gia sư AI), settings, gate (nhập mã), reminder, ...
   data.js             28 tuần, 6 giai đoạn pháp lý, nguồn N1–N9, checklist 14 mục
   gloss.js            Từ điển 65 thuật ngữ cho người mới
   logo*.svg/png       Logo, icon app, màn hình nhập mã
@@ -36,6 +39,10 @@ worker/               Cloudflare Worker
 Tiến độ luôn lưu trên máy trước. Khi có mạng, app gửi lên `PUT /sync`. Worker gộp bản gửi lên với bản trong KV theo dấu thời gian của từng việc, ghi chú và mục checklist, rồi trả bản đã gộp về. Vì vậy học trên hai máy cùng lúc cũng không mất dữ liệu.
 
 ## Chạy thử trên máy
+
+**Cách nhanh:** bấm đúp `chay-app.bat` (cần Python). Không mở thẳng `index.html` bằng đúp chuột: app dùng ES module nên phải chạy qua server.
+
+Hoặc chạy tay:
 
 ```powershell
 python -m http.server 8765 -d app

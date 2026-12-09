@@ -1,0 +1,38 @@
+/* Design tokens: màu, chữ, khoảng cách, bo góc. Xem docs/design/dac-ta-thiet-ke.md mục 3.
+   Đỏ --brand chỉ cho logo, tem P01/C01, vạch đầu trang. Mọi thứ tương tác dùng --accent (xanh bản vẽ). */
+:root{
+ --bg:#fbfbf9;--surface:#ffffff;--surface-2:#f3f2ee;
+ --text:#141414;--text-2:#5d5d58;
+ --border:#d9d8d2;--border-strong:#8a8984;
+ --brand:#c8321f;
+ --accent:#1f4e8c;--on-accent:#ffffff;--accent-bg:#e8eef7;
+ --ok:#1f7a45;--ok-bg:#e6f4ec;
+ --warn:#8a5a00;--warn-bg:#fdf1d6;
+ --danger:#a8200d;--danger-bg:#fbe9e5;
+ --focus:#1f4e8c;--shadow-1:0 1px 2px rgba(20,20,20,.08);--shadow-2:0 8px 24px rgba(20,20,20,.18);
+ --scrim:rgba(20,20,20,.45);
+ color-scheme:light;
+
+ --fs-xs:13px;--fs-sm:14px;--fs-md:16px;--fs-lg:18px;--fs-xl:22px;--fs-2xl:24px;
+ --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;
+ --r-1:4px;--r-2:8px;--r-3:14px;--r-pill:999px;
+ --measure:720px;--top-h:48px;--nav-h:64px;--gutter:16px;
+ --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --font-cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+}
+@media (min-width:640px){:root{--fs-2xl:28px;--top-h:56px;--gutter:24px}}
+
+:root[data-theme=dark]{
+ --bg:#121313;--surface:#1b1c1c;--surface-2:#242525;
+ --text:#ecebe7;--text-2:#a3a29c;--border:#34353a;--border-strong:#6b6c70;
+ --brand:#ff6b55;--accent:#8db4ee;--on-accent:#0b1a2e;--accent-bg:#1d2a3d;
+ --ok:#4fc283;--ok-bg:#14301f;--warn:#f0b84a;--warn-bg:#33270c;
+ --danger:#ff8a7a;--danger-bg:#3a1d18;--focus:#8db4ee;
+ --shadow-1:0 1px 2px rgba(0,0,0,.4);--shadow-2:0 8px 24px rgba(0,0,0,.6);--scrim:rgba(0,0,0,.6);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --bg:#121313;--surface:#1b1c1c;--surface-2:#242525;
+ --text:#ecebe7;--text-2:#a3a29c;--border:#34353a;--border-strong:#6b6c70;
+ --brand:#ff6b55;--accent:#8db4ee;--on-accent:#0b1a2e;--accent-bg:#1d2a3d;
+ --ok:#4fc283;--ok-bg:#14301f;--warn:#f0b84a;--warn-bg:#33270c;
+ --danger:#ff8a7a;--danger-bg:#3a1d18;--focus:#8db4ee;
+ --shadow-1:0 1px 2px rgba(0,0,0,.4);--shadow-2:0 8px 24px rgba(0,0,0,.6);--scrim:rgba(0,0,0,.6);color-scheme:dark}}

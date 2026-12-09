@@ -1,10 +1,15 @@
 /* Service worker: chạy offline, đồng bộ nền, nhắc học hằng ngày */
-const VER="rrl-v6";
-const SHELL=["./","index.html","style.css","config.js","gloss.js","data.js","app.js","manifest.json","logo.svg","logo-180.png","logo-192.png","logo-512.png","logo-512-maskable.png","logo-wordmark.png"];
-const META="rrl-meta",META_URL="/__rrl_meta__";
+const VER="rrl-v8";
+const SHELL=["./","index.html","css/tokens.css","css/base.css","css/layout.css","css/components.css","css/screens.css","config.js","gloss.js","data.js","js/bep.js","js/gate.js","js/install.js","js/law.js","js/lookup.js","js/main.js","js/map.js","js/release.js","js/reminder.js","js/router.js","js/settings.js","js/state.js","js/sync.js","js/terms.js","js/today.js","js/tutor.js","js/ui-shell.js","js/util.js","manifest.json","logo.svg","logo-180.png","logo-192.png","logo-512.png","logo-512-maskable.png","logo-wordmark.png"];
+const META="rrl-meta",META_URL="/__rrl_meta__",FONTS="rrl-fonts";   // META và FONTS giữ qua mọi lần nâng cấp
+/* Phản hồi đã qua chuyển hướng (Cloudflare Pages đổi /index.html thành /) không dùng được cho điều hướng: dựng lại bản sạch */
+const clean=async res=>res.redirected?new Response(await res.blob(),{status:res.status,statusText:res.statusText,headers:res.headers}):res;
 
-self.addEventListener("install",e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER&&k!==META&&k.startsWith("rrl-")).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("install",e=>{e.waitUntil(caches.open(VER).then(async c=>{
+ // Lưu từng tệp (bỏ cờ redirected); "./" và "index.html" đều có bản trang chính để dùng khi offline
+ await Promise.all(SHELL.map(async u=>{const res=await fetch(u,{cache:"reload"});if(!res.ok)throw new Error("precache "+u+" "+res.status);await c.put(u,await clean(res))}));
+}).then(()=>self.skipWaiting()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER&&k!==META&&k!==FONTS&&k.startsWith("rrl-")).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 
 self.addEventListener("fetch",e=>{
  const r=e.request,u=new URL(r.url);
@@ -20,9 +25,9 @@ self.addEventListener("fetch",e=>{
    e.respondWith(caches.open(VER).then(async c=>{
     try{
      const res=await Promise.race([fetch(r),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4000))]);
-     if(isHome&&good(res))c.put("index.html",res.clone());
+     if(isHome&&good(res))c.put("./",res.clone());
      return res;
-    }catch(err){return (isHome&&await c.match("index.html"))||new Response("Đang offline.",{status:503,headers:{"content-type":"text/plain; charset=utf-8"}})}
+    }catch(err){return (isHome&&(await c.match("./")||await c.match("index.html")))||new Response("Đang offline.",{status:503,headers:{"content-type":"text/plain; charset=utf-8"}})}
    }));
    return;
   }
@@ -30,13 +35,14 @@ self.addEventListener("fetch",e=>{
   e.respondWith(caches.open(VER).then(async c=>{
    const hit=await c.match(r,{ignoreSearch:true});
    const net=fetch(r).then(res=>{if(good(res))c.put(r,res.clone());return res}).catch(()=>null);
+   e.waitUntil(net);   // để cập nhật nền chạy xong dù trang đã được trả lời từ bản lưu
    return hit||(await net)||new Response("Offline",{status:503});
   }));
   return;
  }
  if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){
   // Phông chữ: lưu lần đầu, dùng lại khi offline
-  e.respondWith(caches.open(VER+"-fonts").then(async c=>{
+  e.respondWith(caches.open(FONTS).then(async c=>{
    const hit=await c.match(r);if(hit)return hit;
    try{const res=await fetch(r);if(res.ok||res.type==="opaque")c.put(r,res.clone());return res}catch(err){return new Response("",{status:503})}
   }));
@@ -48,7 +54,11 @@ async function readMeta(){try{const c=await caches.open(META),r=await c.match(ME
 async function writeMeta(m){const c=await caches.open(META);await c.put(META_URL,new Response(JSON.stringify(m),{headers:{"content-type":"application/json"}}))}
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 
-self.addEventListener("message",e=>{if(e.data&&e.data.type==="meta")e.waitUntil(writeMeta(e.data))});
+/* Ngày nhắc gần nhất: lấy ngày lớn hơn giữa trang và SW (chuỗi YYYY-MM-DD so sánh được), để không ghi đè lần SW vừa nhắc */
+const later=(a,b)=>(a||"")>(b||"")?a:b;
+self.addEventListener("message",e=>{if(e.data&&e.data.type==="meta")e.waitUntil((async()=>{
+ const old=await readMeta(),m={...e.data};m.lastNotified=later(old.lastNotified,m.lastNotified)||"";await writeMeta(m);
+})())});
 
 async function maybeRemind(){
  const m=await readMeta(),d=todayStr();
@@ -68,6 +78,6 @@ self.addEventListener("notificationclick",e=>{
  e.notification.close();
  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{
   for(const c of cs){if("focus" in c)return c.focus()}
-  return self.clients.openWindow("./#lo-trinh");
+  return self.clients.openWindow("./#hom-nay");
  }));
 });

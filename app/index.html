@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Revit Residence Lab</title>
 <meta name="description" content="Tự học Revit 2027 trong 28 tuần để triển khai hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ.">
 <meta name="theme-color" content="#7d0a0c">
@@ -15,18 +15,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/screens.css">
 </head>
 <body>
 
-<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
- <form class="gate-in" id="gateForm" autocomplete="off">
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-today" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+ <symbol id="i-release" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+ <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 21 20H3z"/><path d="M12 10v4M12 17.5v.5"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</svg>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden>
+ <form class="gate-in" id="gateForm" autocomplete="off" novalidate>
   <img src="logo-wordmark.png" alt="Revit Residence Lab" width="1200" height="480">
-  <h2 id="gateTitle">Nhập mã riêng để mở app</h2>
-  <p>Mã riêng là chuỗi 48 ký tự bạn đã tạo lúc cài đặt và lưu trong trình quản lý mật khẩu. Mỗi máy chỉ cần nhập một lần.</p>
-  <label class="fld" id="gateApiWrap">Địa chỉ máy chủ (Worker)<input type="url" id="gateApi" placeholder="https://rrl-api.ten-ban.workers.dev"></label>
-  <label class="fld">Mã riêng<input type="password" id="gateToken" required minlength="32" autocomplete="current-password"></label>
-  <button class="btn chalk" id="gateGo" type="submit">Mở app</button>
+  <h2 id="gateTitle">Nhập mã để mở app</h2>
+  <p>Mã gồm 48 ký tự, lấy từ người cài đặt app cho bạn (hoặc từ trình quản lý mật khẩu của bạn). Mỗi máy chỉ cần nhập một lần.</p>
+  <label class="gate-fld" for="gateToken">Mã riêng</label>
+  <div class="gate-row">
+   <input type="password" id="gateToken" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+   <button type="button" class="gate-show" id="gateShow" aria-pressed="false">Hiện mã</button>
+  </div>
+  <details class="gate-adv" id="gateApiWrap">
+   <summary>Địa chỉ máy chủ (chỉ nhập nếu được yêu cầu)</summary>
+   <label class="sr-only" for="gateApi">Địa chỉ máy chủ</label>
+   <input type="url" id="gateApi" placeholder="https://rrl-api.ten-ban.workers.dev">
+  </details>
+  <button class="gate-go" id="gateGo" type="submit">Mở app</button>
   <p class="gate-msg" id="gateMsg" role="alert"></p>
   <p class="gate-hint">Mới biết AutoCAD, chưa biết Revit? Trong bài, chữ có <span class="term-demo">gạch chân chấm</span> là thuật ngữ: chạm vào để xem nghĩa.</p>
  </form>
@@ -34,131 +61,209 @@
 
 <button type="button" class="skip" id="skipBtn">Bỏ qua, tới bài học</button>
 
-<section class="sheet">
- <div class="wrap">
-  <div class="top">
-   <div>
-    <p class="kicker">NP01 · Nhà phố 4 tầng 5 × 20 m</p>
-    <h1 class="brand"><img class="logo" src="logo.svg" alt="" width="60" height="60"><span>Revit Residence Lab</span></h1>
-    <p class="sub">Học Revit 2027 trong 28 tuần, từ thiết lập template đến bộ hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ. Tích việc đã làm, ghi chú và hỏi gia sư AI ngay trong từng tuần.</p>
+<div class="app" id="app">
+
+ <nav class="nav" id="nav" aria-label="Mục chính">
+  <a class="nav-logo" href="#hom-nay"><img src="logo.svg" alt="" width="36" height="36"><span class="nav-name">Revit Residence Lab</span><span class="sr-only">, về Hôm nay</span></a>
+  <ul class="nav-list">
+   <li><a class="nav-link" href="#hom-nay" data-v="hom-nay"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-today"/></svg><span>Hôm nay</span></a></li>
+   <li><a class="nav-link" href="#lo-trinh" data-v="lo-trinh"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-map"/></svg><span>Lộ trình</span></a></li>
+   <li><a class="nav-link" href="#tra-cuu" data-v="tra-cuu"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span>Tra cứu</span></a></li>
+   <li><a class="nav-link" href="#phat-hanh" data-v="phat-hanh"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-release"/></svg><span>Phát hành</span></a></li>
+   <li><a class="nav-link" href="#cai-dat" data-v="cai-dat"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg><span>Cài đặt</span></a></li>
+  </ul>
+ </nav>
+
+ <div class="col" id="col">
+  <header class="topbar" id="topbar">
+   <p class="tb-title" id="tbTitle" tabindex="-1">Hôm nay</p>
+   <div class="tb-right">
+    <span class="stamp" id="stamp" title="Phiên bản hồ sơ NP01">P01</span>
+    <span id="net" class="pill pill-net" data-s="local" data-g="dot"><span class="pill-dot" aria-hidden="true"></span><span class="pill-long">Đang mở…</span><span class="pill-short" aria-hidden="true"></span></span>
+    <span class="sr-only" id="netLive" role="status"></span>
+    <span class="pill pill-prog" id="progChip" role="img" aria-label="Tiến độ tổng 0%">0%</span>
+    <button type="button" class="btn btn-sm" id="askTop"><svg class="ic ic-sm" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>Hỏi gia sư</button>
    </div>
-   <div class="tb" aria-label="Khung tên tiến độ">
-    <div class="tb-h">Khung tên</div>
-    <div class="big">Tiến độ<b id="tbPct">0%</b></div>
-    <div>Phiên bản<b id="tbRev" class="rev">P01</b></div>
-    <div>Đang học<b id="tbNow">Tuần 0</b></div>
-    <div>Đã xong<b id="tbDone">0 việc</b></div>
-    <div class="tb-f">Chuỗi ngày học<b id="tbStreak">0 ngày</b></div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+   <section class="view" id="v-hom-nay" hidden><div id="today"></div></section>
+
+   <section class="view" id="v-lo-trinh" hidden><div id="map"></div></section>
+
+   <section class="view view-wide" id="v-tra-cuu" hidden>
+    <div class="lk-search">
+     <label class="sr-only" for="lkQ">Tìm thuật ngữ, mã BEP, điều luật</label>
+     <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+     <input type="search" id="lkQ" placeholder="Tìm thuật ngữ, mã BEP, điều luật" autocomplete="off">
+     <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <div class="seg" role="tablist" aria-label="Loại tra cứu">
+     <button type="button" role="tab" id="lt-tu-dien" data-t="tu-dien" aria-controls="lp-tu-dien" aria-selected="true">Thuật ngữ (<span id="cntGloss">0</span>)</button>
+     <button type="button" role="tab" id="lt-ma-bep" data-t="ma-bep" aria-controls="lp-ma-bep" aria-selected="false" tabindex="-1">Mã BEP</button>
+     <button type="button" role="tab" id="lt-phap-ly" data-t="phap-ly" aria-controls="lp-phap-ly" aria-selected="false" tabindex="-1">Pháp lý</button>
+    </div>
+
+    <div role="tabpanel" id="lp-tu-dien" aria-labelledby="lt-tu-dien">
+     <p class="lead">Giải thích bằng lời thường, ví với cách làm trong AutoCAD hoặc khi làm nhà thật. Trong bài học, chữ có gạch chân chấm là thuật ngữ: chạm vào để xem nghĩa.</p>
+     <div class="chips" id="gchips" role="group" aria-label="Lọc theo nhóm"></div>
+     <label class="sel-wrap"><span class="sr-only">Lọc theo nhóm</span><select id="gsel"></select></label>
+     <p class="hint" id="gcount" role="status"></p>
+     <div id="gloss"></div>
+    </div>
+
+    <div role="tabpanel" id="lp-ma-bep" aria-labelledby="lt-ma-bep" hidden>
+     <h2 class="sr-only">Mã BEP</h2>
+     <p class="lead">Mọi type, family, keynote và số bản vẽ trong dự án nhà phố đặt tên theo các mã dưới đây. Nguồn: <span id="bepSrc">BEP Archivina</span>.</p>
+     <div id="codes"></div>
+    </div>
+
+    <div role="tabpanel" id="lp-phap-ly" aria-labelledby="lt-phap-ly" hidden>
+     <h2 class="sr-only">Pháp lý</h2>
+     <p class="lead">Hồ sơ nhà ở riêng lẻ: 6 giai đoạn và ai quy định. Theo Luật Xây dựng 135/2025/QH15 (hiệu lực 01/7/2026), Nghị định 217/2026/NĐ-CP và 207/2026/NĐ-CP. Bấm mã N1–N9 để xem nguồn.</p>
+     <div class="facts" id="facts"></div>
+     <div class="card flush" id="lawWrap"><table class="rtable" id="law"></table></div>
+     <details class="fold" id="srcBox"><summary>Nguồn đã đọc (N1–N9)</summary><div class="fold-body flush"><table class="rtable" id="src"></table></div></details>
+     <p class="empty" id="lawEmpty" hidden></p>
+     <p class="hint">Trước khi làm hồ sơ thật: hỏi UBND phường, xã nơi xây về miễn phép, PCCC và quy chế kiến trúc khu vực; kiểm tra Luật 24/2026/QH16 đã sửa điều nào (N9).</p>
+    </div>
+   </section>
+
+   <section class="view" id="v-phat-hanh" hidden>
+    <div class="rel-hero">
+     <span class="stamp stamp-lg" id="relStamp">P01</span>
+     <div><h2>Kiểm tra trước khi phát hành</h2><p id="relLead"></p></div>
+    </div>
+    <div class="prog-row">
+     <div class="progress" role="progressbar" aria-label="Số mục phát hành đã đủ" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0"><i id="relBar"></i></div>
+     <p class="prog-txt"><b id="relCount">0 / 14</b> mục</p>
+    </div>
+    <p class="hint">Gộp checklist TKTC nhà dân với QA/QC của BEP (trang 41–42).</p>
+    <ul class="tasks" id="rel"></ul>
+    <div id="relDone"></div>
+    <div class="danger-row"><button type="button" class="btn btn-link-danger" id="relReset">Bỏ tích cả 14 mục</button></div>
+   </section>
+
+   <section class="view view-narrow" id="v-cai-dat" hidden>
+    <section class="set-group" aria-labelledby="h-gd">
+     <h2 id="h-gd">Giao diện</h2>
+     <div class="seg" id="themeSeg" role="group" aria-label="Chế độ sáng, tối">
+      <button type="button" data-t="auto" aria-pressed="true">Tự động</button>
+      <button type="button" data-t="light" aria-pressed="false">Sáng</button>
+      <button type="button" data-t="dark" aria-pressed="false">Tối</button>
+     </div>
+     <div class="row" id="instRow" hidden><button type="button" class="btn" id="instBtn">Cài app vào máy</button></div>
+    </section>
+
+    <section class="set-group" aria-labelledby="h-nh">
+     <h2 id="h-nh">Nhắc học</h2>
+     <p class="hint">App nhắc vào giờ đã chọn nếu hôm đó bạn chưa tích việc nào.</p>
+     <label class="fld">Giờ nhắc<input type="time" id="remTime" value="20:00"></label>
+     <div class="switch-row"><span id="remLbl">Nhắc tôi học mỗi ngày</span><button type="button" class="switch" id="remSw" role="switch" aria-checked="false" aria-labelledby="remLbl"><span class="switch-knob"></span></button></div>
+     <p class="hint" id="remMsg" role="status"></p>
+     <div class="row"><button type="button" class="btn" id="remIcs">Tải lịch nhắc (.ics)</button></div>
+     <details class="fold"><summary>Chi tiết</summary><div class="fold-body"><p class="hint">Trên iOS và khi app đóng hẳn, thông báo có thể không đến. Nạp file .ics vào ứng dụng lịch để chắc chắn.</p></div></details>
+    </section>
+
+    <section class="set-group" aria-labelledby="h-ds">
+     <h2 id="h-ds">Đồng bộ và sao lưu</h2>
+     <p class="hint">Tiến độ luôn lưu trên máy. Khi có mạng, app tự đồng bộ để các máy của bạn giống nhau.</p>
+     <div class="row"><button type="button" class="btn btn-pri" id="syncNow">Đồng bộ ngay</button></div>
+     <p class="hint" id="syncMsg" role="status"></p>
+     <div class="row"><button type="button" class="btn" id="exp">Lưu tiến độ ra file</button><button type="button" class="btn" id="impBtn">Nạp tiến độ từ file</button><input type="file" id="impFile" accept="application/json,.json" hidden></div>
+     <details class="fold"><summary>Chi tiết</summary><div class="fold-body"><p class="hint">Nếu hai máy sửa cùng một mục, app giữ bản sửa sau cùng. Nạp file sẽ gộp vào tiến độ hiện có, không ghi đè.</p></div></details>
+    </section>
+
+    <details class="set-group fold" id="connBox">
+     <summary>Kết nối máy chủ (nâng cao)</summary>
+     <div class="fold-body">
+      <p class="hint">Gia sư AI, đồng bộ và bảng mã BEP đi qua máy chủ riêng của bạn. Mã riêng chỉ lưu trên máy này.</p>
+      <label class="fld">Địa chỉ máy chủ<input type="url" id="apiBase" placeholder="https://rrl-api.ten-ban.workers.dev" aria-describedby="apiHint"></label>
+      <p class="hint" id="apiHint">Dạng https://...workers.dev, do người cài đặt app đưa cho bạn.</p>
+      <label class="fld">Mã riêng<input type="password" id="token" autocomplete="off" placeholder="Mã 48 ký tự"></label>
+      <label class="fld">Chế độ gia sư<select id="model"><option value="claude-sonnet-5-5">Cân bằng (khuyên dùng) · Sonnet 5.5</option><option value="claude-opus-5-5">Kỹ nhất, chậm hơn · Opus 5.5</option><option value="claude-haiku-5-5">Nhanh, rẻ hơn · Haiku 5.5</option></select></label>
+      <details class="fold"><summary>Chi tiết</summary><div class="fold-body"><p class="hint">Khóa API Claude nằm trên máy chủ, không có trong app. Chế độ "Kỹ nhất" cần bật ALLOW_OPUS trên máy chủ.</p></div></details>
+      <div class="row"><button type="button" class="btn btn-pri" id="saveConn">Lưu và thử kết nối</button><button type="button" class="btn" id="forget">Ngắt kết nối máy này</button></div>
+      <p class="hint conn-msg" id="connMsg" role="status"></p>
+     </div>
+    </details>
+
+    <details class="fold"><summary>Phím tắt</summary><div class="fold-body">
+     <dl class="keys">
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Tuần trước, tuần sau (màn Hôm nay, khi không đang gõ)</dd>
+      <dt><kbd>Space</kbd></dt><dd>Tích việc đang chọn</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd>Nhảy vào ô Tra cứu (máy Mac: <kbd>Cmd</kbd>+<kbd>K</kbd>)</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Gửi câu hỏi cho gia sư</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Đóng ngăn gia sư, thuật ngữ hoặc hộp thoại</dd>
+     </dl>
+    </div></details>
+
+    <section class="set-group danger-zone" aria-labelledby="h-ng">
+     <h2 id="h-ng">Vùng nguy hiểm</h2>
+     <p class="hint">Xóa bản tiến độ, ghi chú và checklist đang lưu trên máy này. Máy chủ không bị xóa: nếu đang bật đồng bộ, dữ liệu sẽ được tải lại từ máy chủ.</p>
+     <div class="row"><button type="button" class="btn btn-danger" id="wipe">Xóa bản trên máy này</button></div>
+    </section>
+   </section>
+
+  </main>
+ </div>
+
+ <div class="panel" id="panel" role="complementary" aria-label="Gia sư và thuật ngữ" data-tab="tutor">
+  <div class="panel-h">
+   <div class="ptabs" role="tablist" aria-label="Ngăn phụ">
+    <button type="button" role="tab" id="ptab-tutor" aria-controls="pp-tutor" aria-selected="true">Gia sư</button>
+    <button type="button" role="tab" id="ptab-gloss" aria-controls="pp-gloss" aria-selected="false" tabindex="-1">Thuật ngữ</button>
    </div>
+   <button type="button" class="icon-btn" id="panelX" aria-label="Đóng ngăn"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
   </div>
-  <div class="total" aria-label="Tiến độ tổng"><span>Tổng</span><span class="bar"><i id="totalBar"></i></span><span id="totalTxt">0 / 93</span></div>
-  <div class="strip" id="strip"></div>
- </div>
-</section>
 
-<nav class="tabs" aria-label="Mục chính"><div class="wrap">
- <a href="#lo-trinh" data-v="lo-trinh">Lộ trình</a>
- <a href="#tu-dien" data-v="tu-dien">Từ điển</a>
- <a href="#tra-ma" data-v="tra-ma">Tra mã BEP</a>
- <a href="#phap-ly" data-v="phap-ly">Pháp lý hồ sơ</a>
- <a href="#phat-hanh" data-v="phat-hanh">Phát hành</a>
- <a href="#cai-dat" data-v="cai-dat">Cài đặt</a>
- <div class="status">
-  <span id="net" class="pill">Đang mở…</span>
-  <button class="btn sm" id="themeBtn" aria-label="Đổi giao diện sáng, tối">Giao diện: Tự động</button>
-  <button class="btn sm" id="instBtn" hidden>Cài app</button>
- </div>
-</div></nav>
-
-<main><div class="wrap">
-
-<section class="view" id="v-lo-trinh">
- <div class="lt">
-  <div class="wl" id="weekList" aria-label="Danh sách tuần"></div>
-  <article class="card" id="week"></article>
- </div>
-</section>
-
-<section class="view" id="v-tu-dien">
- <h2 class="h2">Từ điển thuật ngữ cho người mới</h2>
- <p class="lead">Giải thích bằng lời thường, ví với cách làm trong AutoCAD hoặc khi làm nhà thật. Trong bài học, chữ có gạch chân chấm là thuật ngữ: chạm vào để xem nghĩa.</p>
- <div class="search"><input type="search" id="gq" placeholder="Tìm thuật ngữ, ví dụ: family, khung tên, LOD" aria-label="Tìm thuật ngữ"></div>
- <div class="chips" id="gchips" role="group" aria-label="Lọc theo nhóm"></div>
- <p class="hint" id="gcount"></p>
- <div id="gloss"></div>
-</section>
-
-<section class="view" id="v-tra-ma">
- <h2 class="h2">Tra mã đặt tên theo BEP Archivina</h2>
- <p class="lead">Mọi type, family, keynote và số bản vẽ trong dự án nhà phố đặt tên theo các mã dưới đây. Nguồn: <span id="bepSrc"></span>.</p>
- <div class="search"><input type="search" id="q" placeholder="Gõ mã hoặc vật liệu, ví dụ: WA, gạch, thạch cao, chống thấm" aria-label="Tìm mã"></div>
- <div class="grid2" id="codes"></div>
-</section>
-
-<section class="view" id="v-phap-ly">
- <h2 class="h2">Hồ sơ nhà ở riêng lẻ: 6 giai đoạn và ai quy định</h2>
- <p class="lead">Theo Luật Xây dựng 135/2025/QH15 (hiệu lực 01/7/2026), Nghị định 217/2026/NĐ-CP và 207/2026/NĐ-CP. Bấm mã N1–N9 để xem nguồn.</p>
- <div class="card flush"><div class="scroll"><table id="law"></table></div></div>
- <div class="grid2" id="facts"></div>
- <h3 class="h3">Mã nguồn N1–N9</h3>
- <div class="card flush"><div class="scroll"><table id="src"></table></div></div>
- <p class="hint">Trước khi làm hồ sơ thật: hỏi UBND phường, xã nơi xây về miễn phép, PCCC và quy chế kiến trúc khu vực; kiểm tra Luật 24/2026/QH16 đã sửa điều nào (N9).</p>
-</section>
-
-<section class="view" id="v-phat-hanh">
- <h2 class="h2">Checklist trước khi phát hành bộ hồ sơ</h2>
- <p class="lead">Gộp checklist TKTC nhà dân với QA/QC của BEP (trang 41–42). Tích đủ 14 mục thì khung tên đổi phiên bản từ <b>P01</b> sang <b class="red">C01</b>.</p>
- <div class="relhead"><span id="relCount">0 / 14</span><span class="bar"><i id="relBar"></i></span><span id="relRev" class="rev">P01</span></div>
- <div class="grid2" id="rel"></div>
- <div class="row"><button class="btn" id="relReset">Bỏ tích cả checklist (cho lần phát hành mới)</button></div>
-</section>
-
-<section class="view" id="v-cai-dat">
- <h2 class="h2">Cài đặt</h2>
- <div class="grid2">
-  <div class="card">
-   <h3 class="h3 t0">Kết nối máy chủ</h3>
-   <p class="hint">Gia sư AI và đồng bộ đi qua Cloudflare Worker của bạn. Khóa API Anthropic nằm trong Worker, không có trong app. Mã riêng chỉ lưu trên máy này. Bảng mã BEP cũng nằm trong Worker, chỉ tải về sau khi nhập đúng mã.</p>
-   <label class="fld">Địa chỉ máy chủ (Worker)<input type="url" id="apiBase" placeholder="https://rrl-api.ten-ban.workers.dev"></label>
-   <label class="fld">Mã riêng<input type="password" id="token" autocomplete="off" placeholder="Mã APP_TOKEN đã đặt trong Worker"></label>
-   <label class="fld">Mô hình gia sư<select id="model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (cân bằng)</option><option value="claude-opus-5-5">Claude Opus 5.5 (kỹ nhất, cần bật ALLOW_OPUS trong Worker)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (nhanh, rẻ)</option></select></label>
-   <div class="row"><button class="btn pri" id="saveConn">Lưu và thử kết nối</button><button class="btn danger" id="forget">Xóa mã khỏi máy này</button></div>
-   <p class="hint" id="connMsg"></p>
+  <div class="pane" id="pp-tutor" role="tabpanel" aria-labelledby="ptab-tutor">
+   <div class="pane-scroll">
+    <h2 class="pane-title">Gia sư AI</h2>
+    <p class="hint" id="tutorHint"></p>
+    <div id="ansBox" aria-live="polite"></div>
+    <div id="quizBox"></div>
+   </div>
+   <form class="compose" id="askForm">
+    <label class="sr-only" for="ask">Câu hỏi cho gia sư</label>
+    <textarea id="ask" maxlength="1500" rows="2" placeholder="Ví dụ: vì sao tường của tôi không join với sàn?"></textarea>
+    <div class="row"><button type="submit" class="btn btn-pri" id="askBtn">Hỏi</button><button type="button" class="btn" id="quizBtn">Tạo 3 câu trắc nghiệm</button></div>
+    <p class="hint">Ctrl+Enter để gửi.</p>
+   </form>
   </div>
-  <div class="card">
-   <h3 class="h3 t0">Nhắc học hằng ngày</h3>
-   <p class="hint">App gửi thông báo vào giờ đã chọn nếu hôm đó bạn chưa tích việc nào. Trên iOS và khi app đóng hẳn, thông báo có thể không đến; tải thêm lịch nhắc để chắc chắn.</p>
-   <label class="fld">Giờ nhắc<input type="time" id="remTime" value="20:00"></label>
-   <div class="row"><button class="btn pri" id="remOn">Bật nhắc</button><button class="btn" id="remOff">Tắt</button><button class="btn" id="remIcs">Tải lịch nhắc (.ics)</button></div>
-   <p class="hint" id="remMsg"></p>
-  </div>
-  <div class="card">
-   <h3 class="h3 t0">Đồng bộ</h3>
-   <p class="hint">Tiến độ luôn lưu trên máy nên dùng được khi mất mạng. Khi có mạng, app tự gửi tiến độ lên máy chủ để các máy của bạn giống nhau. Nếu hai máy sửa cùng một mục, giữ bản sửa sau cùng.</p>
-   <div class="row"><button class="btn pri" id="syncNow">Đồng bộ ngay</button></div>
-   <p class="hint" id="syncMsg"></p>
-  </div>
-  <div class="card">
-   <h3 class="h3 t0">Sao lưu</h3>
-   <p class="hint">Xuất tiến độ, ghi chú và checklist ra file để chép sang máy khác hoặc lưu trữ.</p>
-   <div class="row"><button class="btn" id="exp">Xuất file .json</button><label class="btn" for="impFile">Nhập file</label><input type="file" id="impFile" accept="application/json,.json" hidden></div>
-   <div class="row"><button class="btn danger" id="wipe">Xóa toàn bộ tiến độ trên máy này</button></div>
+
+  <div class="pane" id="pp-gloss" role="tabpanel" aria-labelledby="ptab-gloss" hidden>
+   <div class="pane-scroll">
+    <p class="hint" id="glossEmpty">Chạm một thuật ngữ gạch chấm trong bài để xem nghĩa ở đây.</p>
+    <div id="glossBody" hidden>
+     <h2 class="pane-title" id="popTitle" tabindex="-1"></h2>
+     <p class="vn" id="popVn"></p>
+     <p id="popTxt"></p>
+     <div class="row">
+      <a href="#tra-cuu/tu-dien" id="popMore">Xem trong từ điển</a>
+      <button type="button" class="btn btn-sm" id="popAsk">Hỏi gia sư về mục này</button>
+     </div>
+    </div>
+   </div>
+   <div class="compose compose-row"><button type="button" class="btn" id="popClose">Đóng</button></div>
   </div>
  </div>
-</section>
-
-</div></main>
-<div id="pop" role="dialog" aria-modal="false" aria-labelledby="popTitle" hidden>
- <div class="pop-h"><h3 id="popTitle"></h3><button class="x" id="popX" aria-label="Đóng giải thích">×</button></div>
- <p id="popVn" class="vn"></p>
- <p id="popTxt"></p>
- <a href="#tu-dien" id="popMore">Xem trong Từ điển</a>
 </div>
+
+<button type="button" class="fab" id="fab"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>Hỏi gia sư</button>
+
+<dialog id="dlg" aria-labelledby="dlgTitle" aria-describedby="dlgBody">
+ <h2 id="dlgTitle"></h2>
+ <p id="dlgBody"></p>
+ <div class="dlg-actions" id="dlgActions"></div>
+</dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
 <script src="gloss.js"></script>
 <script src="data.js"></script>
-<script src="app.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
