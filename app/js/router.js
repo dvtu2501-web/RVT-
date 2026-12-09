@@ -11,7 +11,7 @@ export function resolve(raw=location.hash){
  if(Object.hasOwn(VIEWS,a)&&a!=="tra-cuu")return {view:a,canon:"#"+a};
  if(a==="tra-cuu"){const sub=LOOKUP_TABS.includes(b)?b:null;return {view:"tra-cuu",sub,canon:sub?"#tra-cuu/"+sub:"#tra-cuu"}}
  if(Object.hasOwn(LEGACY,a))return {view:"tra-cuu",sub:LEGACY[a],canon:"#tra-cuu/"+LEGACY[a]};
- if(/^src-N[1-9]$/.test(a))return {view:"tra-cuu",sub:"phap-ly",src:a.slice(4),canon:"#tra-cuu/phap-ly"};
+ if(/^src-N[1-9]\d?$/.test(a))return {view:"tra-cuu",sub:"phap-ly",src:a.slice(4),canon:"#tra-cuu/phap-ly"};
  return {view:"hom-nay",canon:"#hom-nay"};
 }
 export function startRouter(handler){

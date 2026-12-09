@@ -2,8 +2,8 @@
 import {$,esc,norm,icon} from "./util.js";
 import {LAW,FACTS,SRC} from "./state.js";
 
-const nlinks=s=>esc(s).replace(/\bN([1-9])\b/g,(m,d)=>`<a class="nref" href="#src-N${d}">N${d}</a>`);
-const warn=t=>/mâu thuẫn|cần kiểm tra/i.test(t)?icon("warn","ic-sm ic-warn")+'<span class="sr-only">Chú ý: </span>':"";
+const nlinks=s=>esc(s).replace(/\bN([1-9]\d?)\b/g,(m,d)=>`<a class="nref" href="#src-N${d}">N${d}</a>`);
+const warn=t=>/mâu thuẫn|cần kiểm tra|chưa kiểm chứng/i.test(t)?icon("warn","ic-sm ic-warn")+'<span class="sr-only">Chú ý: </span>':"";
 
 export function paintLaw(q=""){
  const raw=q.trim();q=norm(raw);

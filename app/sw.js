@@ -1,5 +1,5 @@
 /* Service worker: chạy offline và nhắc học hằng ngày. Mọi đường dẫn là tương đối (app chạy dưới /<tên-repo>/ trên GitHub Pages). */
-const VER="rrl-v9";
+const VER="rrl-v10";
 const SHELL=["./","index.html","css/tokens.css","css/base.css","css/layout.css","css/components.css","css/screens.css","gloss.js","data.js","js/bep.js","js/install.js","js/law.js","js/lookup.js","js/main.js","js/map.js","js/net.js","js/release.js","js/reminder.js","js/router.js","js/settings.js","js/state.js","js/terms.js","js/today.js","js/tutor.js","js/ui-shell.js","js/util.js","manifest.json","logo.svg","logo-180.png","logo-192.png","logo-512.png","logo-512-maskable.png","logo-wordmark.png"];
 const META="rrl-meta",META_URL=new URL("__rrl_meta__",self.registration.scope).href,FONTS="rrl-fonts";   // META và FONTS giữ qua mọi lần nâng cấp
 /* Phản hồi đã qua chuyển hướng (máy chủ tĩnh đổi /index.html thành /) không dùng được cho điều hướng: dựng lại bản sạch */

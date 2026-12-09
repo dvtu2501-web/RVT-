@@ -13,7 +13,7 @@ app/                  Trang tĩnh, đưa lên GitHub Pages
   js/                 ES module, không cần build: main, state (lưu và gộp tiến độ), router,
                       today, map, lookup, bep, law, release, tutor (gia sư AI), settings,
                       reminder, net, ...
-  data.js             28 tuần, 6 giai đoạn pháp lý, nguồn N1–N9, checklist 14 mục
+  data.js             28 tuần, 6 giai đoạn pháp lý, nguồn N1–N11, checklist 14 mục
   gloss.js            Từ điển 65 thuật ngữ cho người mới
   bep-codes.json      Bảng mã BEP, CHỈ có trên máy bạn (nằm trong .gitignore)
   logo*.svg/png       Logo, icon app
