@@ -1,4 +1,4 @@
-/* Trạng thái, lưu cục bộ, gộp giữa các máy, số liệu tiến độ.
+/* Trạng thái, lưu cục bộ, gộp khi nạp file, số liệu tiến độ.
    Mỗi giá trị có dấu thời gian riêng trong S.t để gộp: mục sửa sau thắng.
    Giữ nguyên khóa localStorage rrl-state, rrl-settings, rrl-bep. */
 import {emit,today,dayKey,toast} from "./util.js";
@@ -13,16 +13,17 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 for(const k of ["done","rel","notes","days","t"])if(!S[k]||typeof S[k]!=="object"||Array.isArray(S[k]))S[k]={};
 if(!(S.cur>=0&&S.cur<W.length))S.cur=0;
 
-export const SET={model:"claude-sonnet-5-5",remTime:"20:00",remOn:false,theme:"auto",apiBase:"",token:"",lastSync:0,lastNotified:""};
+export const SET={model:"claude-sonnet-5-5",remTime:"20:00",remOn:false,theme:"auto",apiKey:"",lastNotified:""};
 try{Object.assign(SET,JSON.parse(localStorage.getItem(SKEY)||"{}"))}catch(e){}
 export const saveSet=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SET))}catch(e){}};
-// Bản cũ từng lưu khóa API trên máy: xóa đi, khóa giờ chỉ nằm trên máy chủ
-if("apiKey" in SET||"syncUrl" in SET||"syncTok" in SET){delete SET.apiKey;delete SET.syncUrl;delete SET.syncTok;saveSet()}
+if(typeof SET.apiKey!=="string")SET.apiKey="";
+// Dọn các mục của bản cũ (địa chỉ máy chủ, mã riêng, giờ đồng bộ): không còn dùng
+{let old=false;for(const k of ["apiBase","token","lastSync","syncUrl","syncTok"])if(k in SET){delete SET[k];old=true}if(old)saveSet()}
 
 export const bepBox={data:null};
 try{bepBox.data=JSON.parse(localStorage.getItem(BKEY)||"null")}catch(e){}
 
-export const flags={saveFailed:false,pendingSync:false};
+export const flags={saveFailed:false};
 
 export function saveLocal(){
  try{localStorage.setItem(KEY,JSON.stringify(S));flags.saveFailed=false;return true}
@@ -30,7 +31,7 @@ export function saveLocal(){
 }
 export function persist(){
  if(!saveLocal())toast("Không lưu được trên máy này (bộ nhớ đầy?)");
- flags.pendingSync=true;emit("persist");
+ emit("persist");
 }
 export function resetState(){
  for(const k of Object.keys(S))delete S[k];
@@ -49,10 +50,10 @@ export function setVal(key,val){
 }
 const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
 const BAD_ID=new Set(["__proto__","constructor","prototype"]);
-/* File hoặc phản hồi có đúng dạng trạng thái không (cần có bảng dấu thời gian t) */
+/* File nhập có đúng dạng trạng thái không (cần có bảng dấu thời gian t) */
 export const isState=x=>isObj(x)&&isObj(x.t);
-/* Gộp bản khác (máy chủ, file nhập) vào S: mục có dấu thời gian mới hơn thắng.
-   Kiểm tra kiểu như Worker; làm hai bước (kiểm tra hết rồi mới ghi) nên file lỗi không gộp dở dang.
+/* Gộp bản khác (file nhập) vào S: mục có dấu thời gian mới hơn thắng.
+   Kiểm tra kiểu từng mục; làm hai bước (kiểm tra hết rồi mới ghi) nên file lỗi không gộp dở dang.
    Trả về true nếu có gì đổi. */
 export function merge(remote){
  if(!isState(remote))return false;

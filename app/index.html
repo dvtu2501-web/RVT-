@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.anthropic.com; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Revit Residence Lab</title>
 <meta name="description" content="Tự học Revit 2027 trong 28 tuần để triển khai hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ.">
@@ -38,27 +39,6 @@
  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 </svg>
 
-<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden>
- <form class="gate-in" id="gateForm" autocomplete="off" novalidate>
-  <img src="logo-wordmark.png" alt="Revit Residence Lab" width="1200" height="480">
-  <h2 id="gateTitle">Nhập mã để mở app</h2>
-  <p>Mã gồm 48 ký tự, lấy từ người cài đặt app cho bạn (hoặc từ trình quản lý mật khẩu của bạn). Mỗi máy chỉ cần nhập một lần.</p>
-  <label class="gate-fld" for="gateToken">Mã riêng</label>
-  <div class="gate-row">
-   <input type="password" id="gateToken" autocomplete="current-password" autocapitalize="off" spellcheck="false">
-   <button type="button" class="gate-show" id="gateShow" aria-pressed="false">Hiện mã</button>
-  </div>
-  <details class="gate-adv" id="gateApiWrap">
-   <summary>Địa chỉ máy chủ (chỉ nhập nếu được yêu cầu)</summary>
-   <label class="sr-only" for="gateApi">Địa chỉ máy chủ</label>
-   <input type="url" id="gateApi" placeholder="https://rrl-api.ten-ban.workers.dev">
-  </details>
-  <button class="gate-go" id="gateGo" type="submit">Mở app</button>
-  <p class="gate-msg" id="gateMsg" role="alert"></p>
-  <p class="gate-hint">Mới biết AutoCAD, chưa biết Revit? Trong bài, chữ có <span class="term-demo">gạch chân chấm</span> là thuật ngữ: chạm vào để xem nghĩa.</p>
- </form>
-</div>
-
 <button type="button" class="skip" id="skipBtn">Bỏ qua, tới bài học</button>
 
 <div class="app" id="app">
@@ -79,7 +59,7 @@
    <p class="tb-title" id="tbTitle" tabindex="-1">Hôm nay</p>
    <div class="tb-right">
     <span class="stamp" id="stamp" title="Phiên bản hồ sơ NP01">P01</span>
-    <span id="net" class="pill pill-net" data-s="local" data-g="dot"><span class="pill-dot" aria-hidden="true"></span><span class="pill-long">Đang mở…</span><span class="pill-short" aria-hidden="true"></span></span>
+    <span id="net" class="pill pill-net" data-s="warn" data-g="tri" hidden><span class="pill-dot" aria-hidden="true"></span><span class="pill-long">Không có mạng</span><span class="pill-short" aria-hidden="true"></span></span>
     <span class="sr-only" id="netLive" role="status"></span>
     <span class="pill pill-prog" id="progChip" role="img" aria-label="Tiến độ tổng 0%">0%</span>
     <button type="button" class="btn btn-sm" id="askTop"><svg class="ic ic-sm" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>Hỏi gia sư</button>
@@ -166,28 +146,33 @@
      <details class="fold"><summary>Chi tiết</summary><div class="fold-body"><p class="hint">Trên iOS và khi app đóng hẳn, thông báo có thể không đến. Nạp file .ics vào ứng dụng lịch để chắc chắn.</p></div></details>
     </section>
 
-    <section class="set-group" aria-labelledby="h-ds">
-     <h2 id="h-ds">Đồng bộ và sao lưu</h2>
-     <p class="hint">Tiến độ luôn lưu trên máy. Khi có mạng, app tự đồng bộ để các máy của bạn giống nhau.</p>
-     <div class="row"><button type="button" class="btn btn-pri" id="syncNow">Đồng bộ ngay</button></div>
-     <p class="hint" id="syncMsg" role="status"></p>
-     <div class="row"><button type="button" class="btn" id="exp">Lưu tiến độ ra file</button><button type="button" class="btn" id="impBtn">Nạp tiến độ từ file</button><input type="file" id="impFile" accept="application/json,.json" hidden></div>
-     <details class="fold"><summary>Chi tiết</summary><div class="fold-body"><p class="hint">Nếu hai máy sửa cùng một mục, app giữ bản sửa sau cùng. Nạp file sẽ gộp vào tiến độ hiện có, không ghi đè.</p></div></details>
+    <section class="set-group feature" aria-labelledby="h-ds">
+     <h2 id="h-ds">Sao lưu và chuyển sang máy khác</h2>
+     <p>Tiến độ của bạn chỉ nằm trong trình duyệt của máy này. App không có tài khoản và không gửi dữ liệu đi đâu cả.</p>
+     <ul class="plain">
+      <li><b>Lưu tiến độ ra file</b>: tải về một file nhỏ. Làm việc này thỉnh thoảng để có bản dự phòng, và trước khi đổi máy hoặc xóa dữ liệu trình duyệt.</li>
+      <li><b>Nạp tiến độ từ file</b>: chọn file đó trên máy mới (hoặc sau khi cài lại). App gộp vào tiến độ đang có, không ghi đè.</li>
+     </ul>
+     <div class="row"><button type="button" class="btn btn-pri" id="exp">Lưu tiến độ ra file</button><button type="button" class="btn" id="impBtn">Nạp tiến độ từ file</button><input type="file" id="impFile" accept="application/json,.json" hidden></div>
+     <details class="fold"><summary>Chi tiết</summary><div class="fold-body"><p class="hint">Nếu cùng một mục có ở cả hai nơi, app giữ bản sửa sau cùng. File có đuôi .json, chỉ chứa việc đã tích, checklist, ghi chú và ngày đã học.</p></div></details>
     </section>
 
-    <details class="set-group fold" id="connBox">
-     <summary>Kết nối máy chủ (nâng cao)</summary>
-     <div class="fold-body">
-      <p class="hint">Gia sư AI, đồng bộ và bảng mã BEP đi qua máy chủ riêng của bạn. Mã riêng chỉ lưu trên máy này.</p>
-      <label class="fld">Địa chỉ máy chủ<input type="url" id="apiBase" placeholder="https://rrl-api.ten-ban.workers.dev" aria-describedby="apiHint"></label>
-      <p class="hint" id="apiHint">Dạng https://...workers.dev, do người cài đặt app đưa cho bạn.</p>
-      <label class="fld">Mã riêng<input type="password" id="token" autocomplete="off" placeholder="Mã 48 ký tự"></label>
-      <label class="fld">Chế độ gia sư<select id="model"><option value="claude-sonnet-5-5">Cân bằng (khuyên dùng) · Sonnet 5.5</option><option value="claude-opus-5-5">Kỹ nhất, chậm hơn · Opus 5.5</option><option value="claude-haiku-5-5">Nhanh, rẻ hơn · Haiku 5.5</option></select></label>
-      <details class="fold"><summary>Chi tiết</summary><div class="fold-body"><p class="hint">Khóa API Claude nằm trên máy chủ, không có trong app. Chế độ "Kỹ nhất" cần bật ALLOW_OPUS trên máy chủ.</p></div></details>
-      <div class="row"><button type="button" class="btn btn-pri" id="saveConn">Lưu và thử kết nối</button><button type="button" class="btn" id="forget">Ngắt kết nối máy này</button></div>
-      <p class="hint conn-msg" id="connMsg" role="status"></p>
-     </div>
-    </details>
+    <section class="set-group" aria-labelledby="h-ai">
+     <h2 id="h-ai">Gia sư AI</h2>
+     <p class="hint">Gia sư dùng khóa API Claude của chính bạn. Khóa chỉ lưu trên máy này, trong trình duyệt, và chỉ gửi tới Anthropic khi bạn hỏi. Chỉ dùng trên máy cá nhân của bạn, đừng dán khóa trên máy dùng chung. Tạo khóa ở console.anthropic.com và nên đặt hạn mức chi tiêu hằng tháng ở đó.</p>
+     <label class="fld" for="apiKey">Khóa API Claude</label>
+     <div class="key-row"><input type="password" id="apiKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"><button type="button" class="btn" id="keyShow" aria-pressed="false">Hiện khóa</button></div>
+     <label class="fld">Chế độ gia sư<select id="model"><option value="claude-sonnet-5-5">Cân bằng (khuyên dùng) · Sonnet 5.5</option><option value="claude-opus-5-5">Kỹ nhất, chậm và đắt hơn · Opus 5.5</option><option value="claude-haiku-5-5">Nhanh, rẻ hơn · Haiku 5.5</option></select></label>
+     <div class="row"><button type="button" class="btn btn-pri" id="keySave">Lưu khóa</button><button type="button" class="btn" id="keyClear">Xóa khóa</button></div>
+     <p class="hint conn-msg" id="keyMsg" role="status"></p>
+    </section>
+
+    <section class="set-group" aria-labelledby="h-bep">
+     <h2 id="h-bep">Bảng mã BEP</h2>
+     <p class="hint">Bảng mã là tài liệu nội bộ, không có sẵn trong app. Nạp file .json một lần, app lưu trên máy này để tra cứu và để gia sư biết quy ước đặt tên.</p>
+     <p id="bepStat" role="status"></p>
+     <div class="row"><button type="button" class="btn" data-act="bep-pick">Nạp bảng mã BEP từ file .json</button><button type="button" class="btn btn-link-danger" id="bepClear" data-act="bep-clear" hidden>Xóa bảng mã khỏi máy này</button></div>
+    </section>
 
     <details class="fold"><summary>Phím tắt</summary><div class="fold-body">
      <dl class="keys">
@@ -201,7 +186,7 @@
 
     <section class="set-group danger-zone" aria-labelledby="h-ng">
      <h2 id="h-ng">Vùng nguy hiểm</h2>
-     <p class="hint">Xóa bản tiến độ, ghi chú và checklist đang lưu trên máy này. Máy chủ không bị xóa: nếu đang bật đồng bộ, dữ liệu sẽ được tải lại từ máy chủ.</p>
+     <p class="hint">Xóa bản tiến độ, ghi chú và checklist đang lưu trên máy này. Nên lưu ra file trước.</p>
      <div class="row"><button type="button" class="btn btn-danger" id="wipe">Xóa bản trên máy này</button></div>
     </section>
    </section>
@@ -253,6 +238,8 @@
 
 <button type="button" class="fab" id="fab"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>Hỏi gia sư</button>
 
+<input type="file" id="bepFile" accept="application/json,.json" hidden>
+
 <dialog id="dlg" aria-labelledby="dlgTitle" aria-describedby="dlgBody">
  <h2 id="dlgTitle"></h2>
  <p id="dlgBody"></p>
@@ -261,7 +248,6 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js"></script>
 <script src="gloss.js"></script>
 <script src="data.js"></script>
 <script type="module" src="js/main.js"></script>

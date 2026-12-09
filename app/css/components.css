@@ -52,13 +52,10 @@ input:hover,textarea:hover,select:hover{border-color:var(--text-2)}
 .switch[aria-checked=true] .switch-knob{transform:translateX(20px);background:var(--on-accent)}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 var(--s-2);border-radius:var(--r-pill);
  font-size:var(--fs-xs);line-height:1.2;font-weight:600;white-space:nowrap;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border)}
+.pill[hidden]{display:none}
 .pill-short{display:none}
-.pill-net[data-s=ok]{background:var(--ok-bg);color:var(--ok);border-color:transparent}
 .pill-net[data-s=warn]{background:var(--warn-bg);color:var(--warn);border-color:transparent}
-.pill-net[data-s=danger]{background:var(--danger-bg);color:var(--danger);border-color:transparent}
-.pill-net[data-s=busy]{background:var(--accent-bg);color:var(--accent);border-color:transparent}
 .pill-dot{width:10px;height:10px;flex:none;background:currentColor;border-radius:50%}
-.pill-net[data-g=ring] .pill-dot{background:none;border:2px solid currentColor}
 .pill-net[data-g=tri] .pill-dot{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .pill-prog{color:var(--accent);background:var(--accent-bg);border-color:transparent;font-family:var(--font-cond);font-weight:700;font-size:var(--fs-sm)}
 /* Tem con dấu bản vẽ: đỏ nhận diện, chỉ dùng cho P01 và C01 */

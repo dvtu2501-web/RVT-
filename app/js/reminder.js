@@ -1,7 +1,7 @@
 /* Nhắc học hằng ngày: thông báo, báo thông tin sang service worker, lịch .ics */
 import {S,SET,W,wDone,saveSet} from "./state.js";
 import {today,on,toast,download} from "./util.js";
-import {swReg} from "./sync.js";
+import {swReg} from "./net.js";
 
 export function pushMeta(){
  const msg={type:"meta",remOn:SET.remOn,remTime:SET.remTime,studied:!!S.days[today()],day:today(),lastNotified:SET.lastNotified,cur:S.cur,title:W[S.cur][2]};
@@ -16,7 +16,7 @@ async function notify(){
 }
 /* SW có thể vừa nhắc (khi app đóng) và ghi lastNotified vào bộ nhớ riêng: lấy ngày lớn hơn của hai phía */
 async function adoptSwNotified(){
- try{const r=await (await caches.open("rrl-meta")).match("/__rrl_meta__"),m=r&&await r.json();
+ try{if(!swReg)return;const r=await (await caches.open("rrl-meta")).match(new URL("__rrl_meta__",swReg.scope).href),m=r&&await r.json();
   if(m&&typeof m.lastNotified==="string"&&m.lastNotified>(SET.lastNotified||"")){SET.lastNotified=m.lastNotified;saveSet()}}catch(e){}
 }
 export async function checkReminder(){

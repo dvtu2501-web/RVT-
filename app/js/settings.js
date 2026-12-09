@@ -1,10 +1,9 @@
-/* Màn Cài đặt: giao diện, nhắc học, đồng bộ và sao lưu, kết nối máy chủ (nâng cao), vùng nguy hiểm */
-import {$,$$,on,emit,toast,download,today,confirmBox,icon} from "./util.js";
+/* Màn Cài đặt: giao diện, nhắc học, sao lưu bằng file, Gia sư AI (khóa API), bảng mã BEP, vùng nguy hiểm */
+import {$,$$,on,emit,toast,download,today,confirmBox} from "./util.js";
 import {S,SET,saveSet,merge,isState,persist,resetState,flags} from "./state.js";
-import {apiBase,connected,verify,setBep,sync,syncInfo,lastSyncText,paintNet,okUrl} from "./sync.js";
 import {canInstall,promptInstall} from "./install.js";
 import {remStatus,enableReminder,disableReminder,setRemTime,downloadIcs} from "./reminder.js";
-import {lockApp} from "./gate.js";
+import {hasBep,bepCount} from "./bep.js";
 
 /* ---------- Giao diện sáng, tối ---------- */
 export function applyTheme(){
@@ -19,14 +18,20 @@ function paintRem(){
  const sw=$("#remSw");sw.setAttribute("aria-checked",String(!!SET.remOn));
  $("#remMsg").textContent=remStatus();
 }
-function paintConn(){
- $("#apiBase").value=apiBase();$("#token").value=SET.token;$("#model").value=SET.model;
- $("#connBox").open=!connected();
+const MODELS=["claude-sonnet-5-5","claude-opus-5-5","claude-haiku-5-5"];
+function paintAi(){
+ $("#apiKey").value=SET.apiKey||"";
+ $("#model").value=MODELS.includes(SET.model)?SET.model:MODELS[0];
+ $("#keyClear").disabled=!SET.apiKey;
+}
+function paintBepSet(){
+ const has=hasBep();
+ $("#bepStat").textContent=has?"Đã nạp bảng mã BEP trên máy này ("+bepCount()+" mã).":"Chưa có bảng mã BEP trên máy này.";
+ $("#bepClear").hidden=!has;
 }
 /* Gọi khi mở màn Cài đặt hoặc khi dữ liệu thay đổi từ nơi khác */
 export function showSettings(){
- applyTheme();paintRem();paintConn();
- $("#syncMsg").textContent=syncInfo.msg||lastSyncText();
+ applyTheme();paintRem();paintAi();paintBepSet();
  $("#instRow").hidden=!canInstall();
 }
 
@@ -35,8 +40,7 @@ export function initSettings(){
  $("#themeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SET.theme=b.dataset.t;saveSet();applyTheme()});
  $("#instBtn").addEventListener("click",()=>promptInstall());
  on("install",()=>{$("#instRow").hidden=!canInstall()});
- on("syncmsg",()=>{$("#syncMsg").textContent=syncInfo.msg});
- on("conn",paintConn);
+ on("bep",paintBepSet);
 
  // Nhắc học
  $("#remSw").addEventListener("click",async()=>{
@@ -46,8 +50,7 @@ export function initSettings(){
  $("#remTime").addEventListener("change",()=>{setRemTime($("#remTime").value);paintRem()});
  $("#remIcs").addEventListener("click",()=>downloadIcs($("#remTime").value));
 
- // Đồng bộ và sao lưu
- $("#syncNow").addEventListener("click",()=>sync(true));
+ // Sao lưu bằng file
  $("#exp").addEventListener("click",exportJson);
  $("#impBtn").addEventListener("click",()=>$("#impFile").click());
  $("#impFile").addEventListener("change",async e=>{
@@ -57,34 +60,29 @@ export function initSettings(){
   e.target.value="";
  });
 
- // Kết nối máy chủ
+ // Gia sư AI: khóa API của chính người dùng, chỉ lưu trên máy này
  $("#model").addEventListener("change",()=>{SET.model=$("#model").value;saveSet()});
- $("#saveConn").addEventListener("click",async()=>{
-  const u=$("#apiBase").value.trim().replace(/\/+$/,""),tok=$("#token").value.trim(),m=$("#connMsg"),btn=$("#saveConn");
-  m.className="hint";
-  if(!okUrl(u)){m.classList.add("is-err");m.textContent="Địa chỉ phải bắt đầu bằng https://";$("#apiBase").focus();return}
-  SET.model=$("#model").value;saveSet();
-  btn.disabled=true;btn.textContent="Đang thử…";btn.setAttribute("aria-busy","true");m.textContent="";
-  try{
-   const b=await verify(u,tok);SET.apiBase=u;SET.token=tok;saveSet();setBep(b);
-   m.classList.add("is-ok");
-   m.innerHTML=icon("check","ic-sm")+" Kết nối thành công. "+(b?"Gia sư, đồng bộ và bảng mã BEP đã sẵn sàng.":"Máy chủ chưa có bảng mã BEP (khóa \"bep\" trong KV).");
-   paintNet();sync(true);
-  }catch(err){m.classList.add("is-err");m.textContent=err.message}
-  btn.disabled=false;btn.textContent="Lưu và thử kết nối";btn.removeAttribute("aria-busy");
+ $("#keyShow").addEventListener("click",e=>{
+  const k=$("#apiKey"),show=k.type==="password";k.type=show?"text":"password";
+  e.currentTarget.textContent=show?"Ẩn khóa":"Hiện khóa";e.currentTarget.setAttribute("aria-pressed",String(show));
  });
- $("#forget").addEventListener("click",async()=>{
-  const ok=await confirmBox({title:"Ngắt kết nối máy này?",body:"Mã riêng sẽ bị xóa khỏi máy này. Tiến độ vẫn giữ trên máy; bảng mã BEP bị xóa cho tới khi nhập lại mã.",focus:1,
-   actions:[{label:"Ngắt kết nối",value:true,kind:"danger"},{label:"Giữ nguyên",value:false}]});
-  if(ok)lockApp("Đã ngắt kết nối máy này. Nhập lại mã để mở app.",true);
+ $("#keySave").addEventListener("click",()=>{
+  const k=$("#apiKey").value.trim(),m=$("#keyMsg");m.className="hint conn-msg";
+  if(!k){m.classList.add("is-err");m.textContent="Chưa dán khóa. Dán khóa bắt đầu bằng sk-ant-… vào ô trên.";$("#apiKey").focus();return}
+  if(!/^[!-~]+$/.test(k)){m.classList.add("is-err");m.textContent="Khóa có ký tự lạ hoặc khoảng trắng ở giữa. Dán lại cả chuỗi khóa.";$("#apiKey").focus();return}
+  SET.apiKey=k;saveSet();paintAi();m.classList.add("is-ok");m.textContent="Đã lưu khóa trên máy này. Mở Hỏi gia sư để thử.";
+ });
+ $("#keyClear").addEventListener("click",async()=>{
+  const ok=await confirmBox({title:"Xóa khóa API khỏi máy này?",body:"Khóa bị xóa khỏi bộ nhớ của trình duyệt trên máy này. Gia sư sẽ không dùng được cho tới khi bạn dán khóa lại. Khóa trong tài khoản Anthropic không bị ảnh hưởng.",focus:1,
+   actions:[{label:"Xóa khóa",value:true,kind:"danger"},{label:"Giữ nguyên",value:false}]});
+  if(ok){SET.apiKey="";saveSet();paintAi();const m=$("#keyMsg");m.className="hint conn-msg";m.textContent="Đã xóa khóa khỏi máy này."}
  });
 
  // Vùng nguy hiểm
  $("#wipe").addEventListener("click",async()=>{
   const ok=await confirmBox({title:"Xóa bản tiến độ trên máy này?",
-   body:"Chỉ xóa bản đang lưu trên máy này: tiến độ, ghi chú và checklist. "+(connected()?"Máy chủ vẫn giữ bản của bạn, và vì đang bật đồng bộ nên ở lần đồng bộ kế tiếp dữ liệu sẽ được tải lại từ máy chủ. ":"")+"Không hoàn tác được trừ khi bạn đã lưu ra file. Nên lưu ra file trước.",focus:2,
+   body:"Xóa tiến độ, ghi chú và checklist đang lưu trên máy này. Không hoàn tác được trừ khi bạn đã lưu ra file. Nên lưu ra file trước.",focus:2,
    actions:[{label:"Lưu ra file trước",kind:"pri",keep:true,run:exportJson},{label:"Xóa bản trên máy này",value:true,kind:"danger"},{label:"Giữ nguyên",value:false}]});
-  if(ok){resetState();flags.saveFailed=false;emit("reload");
-   toast(connected()?"Đã xóa bản trên máy này. Lần đồng bộ kế tiếp sẽ tải lại dữ liệu từ máy chủ.":"Đã xóa bản tiến độ trên máy này")}
+  if(ok){resetState();flags.saveFailed=false;emit("reload");toast("Đã xóa bản tiến độ trên máy này")}
  });
 }

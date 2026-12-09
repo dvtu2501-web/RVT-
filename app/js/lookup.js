@@ -1,11 +1,10 @@
 /* Màn Tra cứu: một ô tìm, 3 tab (Thuật ngữ, Mã BEP, Pháp lý), mỗi tab giữ ô tìm và vị trí cuộn riêng */
 import {$,$$,esc,norm,on,icon} from "./util.js";
-import {GL,bepBox} from "./state.js";
+import {GL} from "./state.js";
 import {LOOKUP_TABS,navigate} from "./router.js";
 import {askAbout} from "./tutor.js";
 import {paintBep,initBep} from "./bep.js";
 import {paintLaw,showSource} from "./law.js";
-import {bep,connected,loadBep} from "./sync.js";
 
 const PLACE={"tu-dien":"Tìm thuật ngữ, ví dụ: family, khung tên, LOD","ma-bep":"Gõ mã hoặc vật liệu, ví dụ: WA, gạch, chống thấm","phap-ly":"Tìm điều luật, nguồn, ví dụ: giấy phép, N4"};
 let tab="tu-dien",gFilter="";
@@ -55,7 +54,6 @@ export function showLookup(r){
  const t=r.sub||tab;
  if(r.src){qs["phap-ly"]="";}
  setTab(t,!r.src);
- if(t==="ma-bep"&&connected()&&!bepBox.data&&bep.state!=="loading")loadBep();
  applyPending();
  if(wantSearch){wantSearch=false;focusQ()}
  if(r.src)requestAnimationFrame(()=>showSource(r.src));

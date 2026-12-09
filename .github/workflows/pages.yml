@@ -1,0 +1,64 @@
+name: Deploy app to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Kiểm tra cú pháp JavaScript
+        run: |
+          set -e
+          for f in app/js/*.js app/*.js; do node --check "$f"; done
+      - name: Bảng mã BEP không được nằm trong bản đưa lên mạng
+        run: |
+          if find app -name 'bep-codes.json' | grep -q .; then
+            echo "Tìm thấy bep-codes.json trong app/. File này là tài liệu nội bộ, không được đưa lên mạng." >&2
+            exit 1
+          fi
+      - name: Mọi file trong SHELL của service worker phải tồn tại
+        run: |
+          node -e '
+            const fs=require("fs");
+            const sw=fs.readFileSync("app/sw.js","utf8");
+            const m=sw.match(/SHELL\s*=\s*\[([^\]]*)\]/);
+            if(!m){console.error("Không đọc được SHELL trong sw.js");process.exit(1)}
+            const files=[...m[1].matchAll(/"([^"]+)"/g)].map(x=>x[1]).filter(f=>f!=="./");
+            const miss=files.filter(f=>!fs.existsSync("app/"+f));
+            if(miss.length){console.error("Thiếu file:",miss.join(", "));process.exit(1)}
+            console.log("SHELL đủ",files.length,"file");
+          '
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+      - id: deployment
+        uses: actions/deploy-pages@v4

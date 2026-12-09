@@ -10,8 +10,8 @@ export const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g
 export const icon=(n,cls="")=>`<svg class="ic ${cls}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
 
 /* Bus sự kiện rất nhỏ để các module không import vòng tròn nhau.
-   persist: vừa lưu cục bộ. progress: tiến độ hoặc tuần đổi. reload: dữ liệu bị thay (đồng bộ, nhập file, xóa).
-   meta: cần báo lại cho service worker. syncmsg, bep, conn, install, lock: xem nơi phát. */
+   persist: vừa lưu cục bộ. progress: tiến độ hoặc tuần đổi. reload: dữ liệu bị thay (nhập file, xóa).
+   meta: cần báo lại cho service worker. bep: bảng mã BEP đổi. install: trạng thái cài app đổi. */
 const L={};
 export const on=(e,f)=>{(L[e]??=[]).push(f)};
 export const emit=(e,d)=>(L[e]||[]).forEach(f=>f(d));

@@ -78,10 +78,10 @@ function flushNote(){
   m.textContent=flags.saveFailed?"":"Đã lưu trên máy";
  }
 }
-/* Chỉ ghi chú có thay đổi chưa lưu mới là "đang gõ": lúc đó đồng bộ không được vẽ lại màn */
+/* Chỉ ghi chú có thay đổi chưa lưu mới là "đang gõ": lúc đó nạp file không được vẽ lại màn */
 export const busyTyping=()=>!!pend;
 
-/* Vẽ lại màn Hôm nay sau khi dữ liệu đổi từ nơi khác (đồng bộ, nhập file), giữ tiêu điểm, vị trí con trỏ và các mục đang mở */
+/* Vẽ lại màn Hôm nay sau khi dữ liệu đổi từ nơi khác (nhập file, xóa), giữ tiêu điểm, vị trí con trỏ và các mục đang mở */
 export function reloadToday(){
  const a=document.activeElement,root=$("#today");
  const inToday=a&&root.contains(a);

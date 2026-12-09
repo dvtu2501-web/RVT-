@@ -1,8 +1,8 @@
-/* Service worker: chạy offline, đồng bộ nền, nhắc học hằng ngày */
-const VER="rrl-v8";
-const SHELL=["./","index.html","css/tokens.css","css/base.css","css/layout.css","css/components.css","css/screens.css","config.js","gloss.js","data.js","js/bep.js","js/gate.js","js/install.js","js/law.js","js/lookup.js","js/main.js","js/map.js","js/release.js","js/reminder.js","js/router.js","js/settings.js","js/state.js","js/sync.js","js/terms.js","js/today.js","js/tutor.js","js/ui-shell.js","js/util.js","manifest.json","logo.svg","logo-180.png","logo-192.png","logo-512.png","logo-512-maskable.png","logo-wordmark.png"];
-const META="rrl-meta",META_URL="/__rrl_meta__",FONTS="rrl-fonts";   // META và FONTS giữ qua mọi lần nâng cấp
-/* Phản hồi đã qua chuyển hướng (Cloudflare Pages đổi /index.html thành /) không dùng được cho điều hướng: dựng lại bản sạch */
+/* Service worker: chạy offline và nhắc học hằng ngày. Mọi đường dẫn là tương đối (app chạy dưới /<tên-repo>/ trên GitHub Pages). */
+const VER="rrl-v9";
+const SHELL=["./","index.html","css/tokens.css","css/base.css","css/layout.css","css/components.css","css/screens.css","gloss.js","data.js","js/bep.js","js/install.js","js/law.js","js/lookup.js","js/main.js","js/map.js","js/net.js","js/release.js","js/reminder.js","js/router.js","js/settings.js","js/state.js","js/terms.js","js/today.js","js/tutor.js","js/ui-shell.js","js/util.js","manifest.json","logo.svg","logo-180.png","logo-192.png","logo-512.png","logo-512-maskable.png","logo-wordmark.png"];
+const META="rrl-meta",META_URL=new URL("__rrl_meta__",self.registration.scope).href,FONTS="rrl-fonts";   // META và FONTS giữ qua mọi lần nâng cấp
+/* Phản hồi đã qua chuyển hướng (máy chủ tĩnh đổi /index.html thành /) không dùng được cho điều hướng: dựng lại bản sạch */
 const clean=async res=>res.redirected?new Response(await res.blob(),{status:res.status,statusText:res.statusText,headers:res.headers}):res;
 
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VER).then(async c=>{
@@ -14,13 +14,14 @@ self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener("fetch",e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=="GET")return;
- if(u.origin!==location.origin&&!/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))return;   // Worker và nơi khác: luôn đi mạng
+ if(u.origin!==location.origin&&!/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))return;   // API Claude và nơi khác: luôn đi mạng, không đụng tới
+ if(u.origin===location.origin&&u.pathname.endsWith("/bep-codes.json"))return;   // bảng mã nội bộ: không bao giờ vào cache dùng chung
  if(u.origin===location.origin){
   // Chỉ lưu phản hồi thật của app, không lưu trang chuyển hướng hay trang lỗi.
   const good=res=>res&&res.ok&&!res.redirected&&res.type==="basic";
-  const isHome=u.pathname==="/"||u.pathname.endsWith("/index.html")||u.pathname===new URL("./",self.registration.scope).pathname;
+  const isHome=u.pathname.endsWith("/index.html")||u.pathname===new URL("./",self.registration.scope).pathname;
   if(r.mode==="navigate"){
-   // Mở trang: ưu tiên mạng. Đường dẫn không có thật (ví dụ /bep-codes.json) trả đúng 404 của máy chủ,
+   // Mở trang: ưu tiên mạng. Đường dẫn không có thật (ví dụ /abc.json) trả đúng 404 của máy chủ,
    // không thay bằng trang app. Chỉ khi mất mạng mới dùng trang chính đã lưu.
    e.respondWith(caches.open(VER).then(async c=>{
     try{
@@ -70,9 +71,6 @@ async function maybeRemind(){
  m.lastNotified=d;await writeMeta(m);
 }
 self.addEventListener("periodicsync",e=>{if(e.tag==="rrl-reminder")e.waitUntil(maybeRemind())});
-
-/* Có mạng trở lại: báo trang đang mở để đồng bộ */
-self.addEventListener("sync",e=>{if(e.tag==="rrl-sync")e.waitUntil(self.clients.matchAll().then(cs=>cs.forEach(c=>c.postMessage({type:"sync"}))))});
 
 self.addEventListener("notificationclick",e=>{
  e.notification.close();

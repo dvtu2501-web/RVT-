@@ -3,7 +3,8 @@ import {$,$$,on} from "./util.js";
 import {S,W} from "./state.js";
 import {startRouter,navigate} from "./router.js";
 import {initShell,setView,paintChrome} from "./ui-shell.js";
-import {initSync,registerSW,loadBep,connected,sync} from "./sync.js";
+import {initNet,registerSW} from "./net.js";
+import {loadBepFile} from "./bep.js";
 import {initTerms} from "./terms.js";
 import {initTutor} from "./tutor.js";
 import {initInstall} from "./install.js";
@@ -12,7 +13,6 @@ import {initMap,renderMap} from "./map.js";
 import {initLookup,showLookup,focusSearch} from "./lookup.js";
 import {initRelease,renderRelease} from "./release.js";
 import {initSettings,showSettings} from "./settings.js";
-import {initGate} from "./gate.js";
 import {initReminder,pushMeta,checkReminder} from "./reminder.js";
 
 const SHOW={
@@ -30,7 +30,7 @@ function enter(r,initial){
  if(changed&&!initial){window.scrollTo(0,0);$("#tbTitle").focus({preventScroll:true})}
  SHOW[r.view](r);
 }
-/* Dữ liệu bị thay từ bên ngoài (đồng bộ, nhập file, xóa): vẽ lại màn đang xem, trừ khi ghi chú đang gõ dở chưa lưu */
+/* Dữ liệu bị thay từ bên ngoài (nhập file, xóa): vẽ lại màn đang xem, trừ khi ghi chú đang gõ dở chưa lưu */
 function reload(){
  paintChrome();
  if(view==="hom-nay"){if(!busyTyping())reloadToday();return}
@@ -40,7 +40,7 @@ function reload(){
 
 function keys(){
  document.addEventListener("keydown",e=>{
-  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="k"&&$("#gate").hidden&&!$("dialog[open]")){e.preventDefault();focusSearch();return}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="k"&&!$("dialog[open]")){e.preventDefault();focusSearch();return}
   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||view!=="hom-nay")return;
   if(e.target.closest("input,textarea,select,[contenteditable],#panel,dialog"))return;
   if(e.key==="ArrowLeft")goWeek(S.cur-1);else if(e.key==="ArrowRight")goWeek(S.cur+1);
@@ -52,14 +52,13 @@ function keys(){
  });
 }
 
-initShell();initInstall();initSync();initReminder();
+initShell();initInstall();initNet();initReminder();
 initToday();initMap();initLookup();initRelease();initSettings();initTutor();initTerms();
 on("progress",paintChrome);on("reload",reload);
 on("persist",paintChrome);
 paintChrome();keys();
-initGate();
 startRouter(enter);
 registerSW().then(()=>{pushMeta();checkReminder()});
-if(connected()){sync();loadBep()}
-// Phòng khi chỉ số tuần trong dữ liệu đồng bộ lệch phạm vi
+loadBepFile();   // bep-codes.json cạnh index.html (chỉ có khi chạy cục bộ); không có thì bỏ qua
+// Phòng khi chỉ số tuần trong dữ liệu lệch phạm vi
 if(!(S.cur>=0&&S.cur<W.length))S.cur=0;
