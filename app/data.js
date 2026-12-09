@@ -1,5 +1,5 @@
 // Dữ liệu lộ trình Revit Residence Lab. Nguồn: artifact "Revit Residence Lab" (mảng W, LAW, FACTS, REL).
-// Bảng mã BEP không nằm trong app: app tải từ Worker (GET /bep) sau khi nhập đúng mã riêng.
+// Bảng mã BEP không nằm trong dữ liệu này: nạp từ file bep-codes.json trên máy bạn (xem README).
 // và tab "Căn cứ pháp lý" của tài liệu giáo trình (mã N1–N9).
 window.RRL_DATA = (() => {
 const STAGES=[
