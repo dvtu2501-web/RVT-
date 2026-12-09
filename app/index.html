@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.anthropic.com; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://api.anthropic.com; manifest-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Revit Residence Lab</title>
 <meta name="description" content="Tự học Revit 2027 trong 28 tuần để triển khai hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ.">
@@ -148,7 +149,7 @@
 
     <section class="set-group feature" aria-labelledby="h-ds">
      <h2 id="h-ds">Sao lưu và chuyển sang máy khác</h2>
-     <p>Tiến độ của bạn chỉ nằm trong trình duyệt của máy này. App không có tài khoản và không gửi dữ liệu đi đâu cả.</p>
+     <p>Tiến độ của bạn chỉ nằm trong trình duyệt của máy này. App không có tài khoản và không gửi tiến độ đi đâu cả; chỉ khi bạn hỏi gia sư AI thì câu hỏi kèm ghi chú tuần đang học mới được gửi tới Anthropic (xem mục Gia sư AI).</p>
      <ul class="plain">
       <li><b>Lưu tiến độ ra file</b>: tải về một file nhỏ. Làm việc này thỉnh thoảng để có bản dự phòng, và trước khi đổi máy hoặc xóa dữ liệu trình duyệt.</li>
       <li><b>Nạp tiến độ từ file</b>: chọn file đó trên máy mới (hoặc sau khi cài lại). App gộp vào tiến độ đang có, không ghi đè.</li>
@@ -160,8 +161,9 @@
     <section class="set-group" aria-labelledby="h-ai">
      <h2 id="h-ai">Gia sư AI</h2>
      <p class="hint">Gia sư dùng khóa API Claude của chính bạn. Khóa chỉ lưu trên máy này, trong trình duyệt, và chỉ gửi tới Anthropic khi bạn hỏi. Chỉ dùng trên máy cá nhân của bạn, đừng dán khóa trên máy dùng chung. Tạo khóa ở console.anthropic.com và nên đặt hạn mức chi tiêu hằng tháng ở đó.</p>
+     <p class="hint">Mỗi lần hỏi, app gửi tới Anthropic: câu hỏi, tên và nội dung tuần đang học, ghi chú tuần đó, và bảng mã BEP nếu đã nạp. Tiện ích (extension) trình duyệt có quyền đọc mọi trang cũng đọc được khóa đã lưu: chỉ cài tiện ích bạn tin. Không dùng nữa, hoặc nghi lộ khóa: bấm Xóa khóa và thu hồi khóa ở console.anthropic.com.</p>
      <label class="fld" for="apiKey">Khóa API Claude</label>
-     <div class="key-row"><input type="password" id="apiKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"><button type="button" class="btn" id="keyShow" aria-pressed="false">Hiện khóa</button></div>
+     <div class="key-row"><input type="password" id="apiKey" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="sk-ant-…"><button type="button" class="btn" id="keyShow" aria-pressed="false">Hiện khóa</button></div>
      <label class="fld">Chế độ gia sư<select id="model"><option value="claude-sonnet-5-5">Cân bằng (khuyên dùng) · Sonnet 5.5</option><option value="claude-opus-5-5">Kỹ nhất, chậm và đắt hơn · Opus 5.5</option><option value="claude-haiku-5-5">Nhanh, rẻ hơn · Haiku 5.5</option></select></label>
      <div class="row"><button type="button" class="btn btn-pri" id="keySave">Lưu khóa</button><button type="button" class="btn" id="keyClear">Xóa khóa</button></div>
      <p class="hint conn-msg" id="keyMsg" role="status"></p>
@@ -169,7 +171,7 @@
 
     <section class="set-group" aria-labelledby="h-bep">
      <h2 id="h-bep">Bảng mã BEP</h2>
-     <p class="hint">Bảng mã là tài liệu nội bộ, không có sẵn trong app. Nạp file .json một lần, app lưu trên máy này để tra cứu và để gia sư biết quy ước đặt tên.</p>
+     <p class="hint">Bảng mã là tài liệu nội bộ, không có sẵn trong app. Nạp file .json một lần, app lưu trên máy này để tra cứu và để gia sư biết quy ước đặt tên. Khi đã nạp, toàn bộ bảng mã được gửi kèm mỗi câu hỏi tới Anthropic; nếu tài liệu không được phép gửi ra ngoài, đừng nạp, hoặc đừng dùng gia sư.</p>
      <p id="bepStat" role="status"></p>
      <div class="row"><button type="button" class="btn" data-act="bep-pick">Nạp bảng mã BEP từ file .json</button><button type="button" class="btn btn-link-danger" id="bepClear" data-act="bep-clear" hidden>Xóa bảng mã khỏi máy này</button></div>
     </section>

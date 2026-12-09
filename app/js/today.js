@@ -1,5 +1,5 @@
 /* Màn Hôm nay: tuần đang học, tích việc, ghi chú, sang tuần */
-import {$,$$,esc,on,toast,icon} from "./util.js";
+import {$,$$,esc,on,toast,icon,fillBars} from "./util.js";
 import {S,W,STAGES,setVal,wDone,streak,flags} from "./state.js";
 import {makeLinker} from "./terms.js";
 import {installOffered,promptInstall,dismissInstall} from "./install.js";
@@ -22,7 +22,7 @@ function doneCard(w){
 }
 const progressHtml=w=>{
  const d=wDone(w),n=w[3].length,s=streak();
- return `<div class="progress" role="progressbar" aria-label="Tiến độ tuần ${w[1]}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}" aria-valuetext="${d} trên ${n} việc"><i style="width:${d/n*100}%"></i></div>
+ return `<div class="progress" role="progressbar" aria-label="Tiến độ tuần ${w[1]}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}" aria-valuetext="${d} trên ${n} việc"><i data-pct="${d/n*100}"></i></div>
  <p class="prog-txt"><b>${d} / ${n}</b> việc</p>
  <p class="streak">${s>0?`Học liên tiếp <b>${s}</b> ngày`:"Chưa có chuỗi ngày học"}</p>`;
 };
@@ -51,6 +51,7 @@ export function renderToday(){
  <details class="fold"><summary>Đầu ra để qua tuần</summary><div class="fold-body">${out}</div></details>
  <details class="fold"${S.notes[w[1]]?" open":""}><summary>Ghi chú của bạn</summary><div class="fold-body"><label class="sr-only" for="note">Ghi chú tuần ${w[1]}</label><textarea id="note" data-wk="${w[1]}" placeholder="Lệnh hay quên, lỗi gặp phải, mẹo tự tìm ra…">${esc(S.notes[w[1]]||"")}</textarea><p class="saved" id="noteMsg"></p><p class="saved is-err" id="noteErr" role="alert"></p></div></details>
  <div class="wk-nav wk-foot">${weekBtn(w,-1,"foot")}${weekBtn(w,1,"foot")}</div>`;
+ fillBars($("#today"));
 }
 
 /* Cập nhật tại chỗ khi tích việc, để không mất tiêu điểm */
@@ -58,7 +59,7 @@ function refresh(){
  const w=W[S.cur],labels=$$("#tasks .tk");let next=-1;
  labels.forEach((l,i)=>{const on=!!S.done[key(w,i)];l.classList.toggle("is-done",on);l.querySelector(".tk-sr").textContent=on?" (đã xong)":"";if(!on&&next<0)next=i});
  labels.forEach((l,i)=>l.classList.toggle("is-next",i===next));
- $("#wkProg").innerHTML=progressHtml(w);$("#wkDone").innerHTML=doneCard(w);
+ $("#wkProg").innerHTML=progressHtml(w);fillBars($("#wkProg"));$("#wkDone").innerHTML=doneCard(w);
 }
 export function goWeek(n){
  n=Math.max(0,Math.min(W.length-1,n));if(n===S.cur)return;

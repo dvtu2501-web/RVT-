@@ -1,5 +1,5 @@
 /* Màn Lộ trình: bản đồ 7 giai đoạn, 28 ô tuần. Một điểm dừng Tab cho cả bản đồ, mũi tên di chuyển giữa ô. */
-import {$,$$,esc,icon} from "./util.js";
+import {$,$$,esc,icon,fillBars} from "./util.js";
 import {S,W,STAGES,setVal,wDone,weekFull,allDone,TOTAL,pct,stageWeeks} from "./state.js";
 import {navigate} from "./router.js";
 
@@ -13,7 +13,7 @@ function cell(w){
   <span class="wc-n">${full?icon("check","ic-sm"):""}<span>T${w[1]}</span></span>
   <span class="wc-t">${esc(w[2])}</span>
   <span class="wc-c">${now?"Đang học":full?"Xong":d+"/"+n}</span>
-  <span class="wc-bar" aria-hidden="true"><i style="width:${full?100:d/n*100}%"></i></span>
+  <span class="wc-bar" aria-hidden="true"><i data-pct="${full?100:d/n*100}"></i></span>
  </button>`;
 }
 export function renderMap(){
@@ -30,6 +30,7 @@ export function renderMap(){
  </div>
  <div class="map-cells" role="group" aria-label="Bản đồ 28 tuần">${stages}</div>
  <p class="map-preview" id="mapPreview" aria-hidden="true">Chọn một tuần để xem tên.</p>`;
+ fillBars($("#map"));
 }
 
 function move(cur,key){

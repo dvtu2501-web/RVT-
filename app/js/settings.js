@@ -19,8 +19,12 @@ function paintRem(){
  $("#remMsg").textContent=remStatus();
 }
 const MODELS=["claude-sonnet-5-5","claude-opus-5-5","claude-haiku-5-5"];
+/* File tiến độ thường vài chục KB, tối đa khoảng 2 MB khi cả 28 ghi chú dài hết cỡ 20.000 ký tự. Quá 5 MB: không đọc, tránh treo trang. */
+const MAX_IMPORT=5*1024*1024;
 function paintAi(){
- $("#apiKey").value=SET.apiKey||"";
+ // Mỗi lần vẽ lại (mở Cài đặt, nạp file): khóa luôn trở về dạng ẩn
+ const k=$("#apiKey"),sb=$("#keyShow");k.type="password";sb.textContent="Hiện khóa";sb.setAttribute("aria-pressed","false");
+ k.value=SET.apiKey||"";
  $("#model").value=MODELS.includes(SET.model)?SET.model:MODELS[0];
  $("#keyClear").disabled=!SET.apiKey;
 }
@@ -55,6 +59,7 @@ export function initSettings(){
  $("#impBtn").addEventListener("click",()=>$("#impFile").click());
  $("#impFile").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
+  if(f.size>MAX_IMPORT){e.target.value="";toast("File quá lớn, không phải file tiến độ của app");return}
   try{const j=JSON.parse(await f.text()),st=j&&j.state||j;if(!isState(st))throw new Error("format");if(merge(st)){persist();emit("reload");toast("Đã nạp và gộp tiến độ")}else toast("File không có gì mới hơn dữ liệu trên máy")}
   catch(err){toast("File không đúng định dạng")}
   e.target.value="";

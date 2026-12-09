@@ -1,7 +1,9 @@
 /* Service worker: chạy offline và nhắc học hằng ngày. Mọi đường dẫn là tương đối (app chạy dưới /<tên-repo>/ trên GitHub Pages). */
-const VER="rrl-v10";
+const VER="rrl-v11";
 const SHELL=["./","index.html","css/tokens.css","css/base.css","css/layout.css","css/components.css","css/screens.css","gloss.js","data.js","js/bep.js","js/install.js","js/law.js","js/lookup.js","js/main.js","js/map.js","js/net.js","js/release.js","js/reminder.js","js/router.js","js/settings.js","js/state.js","js/terms.js","js/today.js","js/tutor.js","js/ui-shell.js","js/util.js","manifest.json","logo.svg","logo-180.png","logo-192.png","logo-512.png","logo-512-maskable.png","logo-wordmark.png"];
 const META="rrl-meta",META_URL=new URL("__rrl_meta__",self.registration.scope).href,FONTS="rrl-fonts";   // META và FONTS giữ qua mọi lần nâng cấp
+/* Chỉ đúng hai máy chủ phông của Google được lưu cache (khớp nguyên tên, không khớp đuôi) */
+const FONT_HOSTS=new Set(["fonts.googleapis.com","fonts.gstatic.com"]);
 /* Phản hồi đã qua chuyển hướng (máy chủ tĩnh đổi /index.html thành /) không dùng được cho điều hướng: dựng lại bản sạch */
 const clean=async res=>res.redirected?new Response(await res.blob(),{status:res.status,statusText:res.statusText,headers:res.headers}):res;
 
@@ -14,8 +16,8 @@ self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener("fetch",e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=="GET")return;
- if(u.origin!==location.origin&&!/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))return;   // API Claude và nơi khác: luôn đi mạng, không đụng tới
- if(u.origin===location.origin&&u.pathname.endsWith("/bep-codes.json"))return;   // bảng mã nội bộ: không bao giờ vào cache dùng chung
+ if(u.origin!==location.origin&&!(u.protocol==="https:"&&FONT_HOSTS.has(u.hostname)))return;   // API Claude và nơi khác: luôn đi mạng, không đụng tới
+ if(u.origin===location.origin&&u.pathname.toLowerCase().endsWith("/bep-codes.json"))return;   // bảng mã nội bộ: không bao giờ vào cache dùng chung
  if(u.origin===location.origin){
   // Chỉ lưu phản hồi thật của app, không lưu trang chuyển hướng hay trang lỗi.
   const good=res=>res&&res.ok&&!res.redirected&&res.type==="basic";
@@ -41,7 +43,7 @@ self.addEventListener("fetch",e=>{
   }));
   return;
  }
- if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){
+ if(FONT_HOSTS.has(u.hostname)){
   // Phông chữ: lưu lần đầu, dùng lại khi offline
   e.respondWith(caches.open(FONTS).then(async c=>{
    const hit=await c.match(r);if(hit)return hit;

@@ -49,7 +49,15 @@ export function setVal(key,val){
  if(kind!=="n")emit("progress");
 }
 const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
-const BAD_ID=new Set(["__proto__","constructor","prototype"]);
+/* Mã mục hợp lệ theo từng loại: chỉ nhận đúng dạng app tự sinh (tuần-việc, số mục, số tuần, ngày YYYY-MM-DD).
+   Nhờ vậy file lạ không chèn được khóa như __proto__, constructor, hay hàng nghìn mục rác vào bộ nhớ. */
+const BUCKET={d:"done",r:"rel",n:"notes",day:"days"};
+const NUM=/^(0|[1-9]\d?)$/;
+const OK_ID={
+ d:id=>{const m=/^(0|[1-9]\d?)-(0|[1-9]\d?)$/.exec(id);return !!m&&+m[1]<W.length&&+m[2]<W[+m[1]][3].length},
+ r:id=>NUM.test(id)&&+id<REL.length,
+ n:id=>NUM.test(id)&&+id<W.length,
+ day:id=>/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(id)};
 /* File nhập có đúng dạng trạng thái không (cần có bảng dấu thời gian t) */
 export const isState=x=>isObj(x)&&isObj(x.t);
 /* Gộp bản khác (file nhập) vào S: mục có dấu thời gian mới hơn thắng.
@@ -62,11 +70,11 @@ export function merge(remote){
   const ts=remote.t[k];
   if(typeof ts!=="number"||!isFinite(ts)||ts>limit||ts<=(Object.hasOwn(S.t,k)?S.t[k]:0))continue;
   const [kind,id]=split(k);
-  if(kind==="cur"){const v=+remote.cur;ops.push([k,ts,"cur","",Math.max(0,Math.min(W.length-1,isFinite(v)?Math.trunc(v):0))]);continue}
-  const b={d:"done",r:"rel",n:"notes",day:"days"}[kind];
-  if(!b||!id||id.length>40||BAD_ID.has(id))continue;
-  const v=get(b,id);
-  ops.push([k,ts,b,id,kind==="n"?String(v??"").slice(0,20000):!!v]);
+  if(k==="cur"){const v=+remote.cur;ops.push([k,ts,"cur","",Math.max(0,Math.min(W.length-1,isFinite(v)?Math.trunc(v):0))]);continue}
+  // Object.hasOwn: "__proto__", "constructor"... không được rơi vào thuộc tính kế thừa của object
+  if(!Object.hasOwn(BUCKET,kind)||!OK_ID[kind](id))continue;
+  const b=BUCKET[kind],v=get(b,id);
+  ops.push([k,ts,b,id,kind==="n"?(typeof v==="string"?v.slice(0,20000):""):!!v]);
  }
  for(const [k,ts,b,id,v] of ops){if(b==="cur")S.cur=v;else S[b][id]=v;S.t[k]=ts}
  return ops.length>0;

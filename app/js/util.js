@@ -7,6 +7,8 @@ export const dayKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate
 export const today=()=>dayKey(new Date());
 /* Bỏ dấu tiếng Việt để tìm không dấu */
 export const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+/* Thanh tiến độ: HTML chỉ ghi data-pct, độ rộng đặt qua CSSOM (CSP không cho thuộc tính style trong innerHTML) */
+export const fillBars=root=>root.querySelectorAll("i[data-pct]").forEach(i=>{i.style.width=(+i.dataset.pct||0)+"%"});
 export const icon=(n,cls="")=>`<svg class="ic ${cls}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
 
 /* Bus sự kiện rất nhỏ để các module không import vòng tròn nhau.

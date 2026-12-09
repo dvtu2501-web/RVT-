@@ -4,7 +4,9 @@
 import {$,esc,norm,on,emit,icon,toast,confirmBox} from "./util.js";
 import {bepBox,BKEY} from "./state.js";
 
-const MAX_BYTES=256*1024;
+/* Bảng mã thật chỉ khoảng 2 KB. Toàn bộ bảng mã được gửi kèm MỖI câu hỏi tới Claude,
+   nên file quá lớn vừa tốn tiền khóa API vừa có thể chứa lời dặn lạ cho AI: giới hạn 64 KB. */
+const MAX_BYTES=64*1024;
 
 /* Dạng hợp lệ: {source, groups:[[nhóm, [[mã, nghĩa]], ví dụ]]}. Trả về bản đã làm sạch, hoặc null. */
 export function validBep(b){
@@ -34,7 +36,8 @@ export async function loadBepFile(){
  try{
   const res=await fetch("bep-codes.json",{cache:"no-store",credentials:"omit"});
   if(!res.ok)return;
-  const b=validBep(JSON.parse(await res.text()));
+  const t=await res.text();if(t.length>MAX_BYTES)return;
+  const b=validBep(JSON.parse(t));
   if(b)setBep(b);
  }catch(e){}
 }
