@@ -5,8 +5,10 @@ import {isNetErr} from "./net.js";
 import {addUse,overLimit,limitUsd,fmtUsd} from "./usage.js";
 import {bepContext,hasBep} from "./bep.js";
 import {openPanel} from "./ui-shell.js";
+import {recordAnswer} from "./learn.js";
 
 let busy=false,again=null,ctl=null,stopped=false;
+let QS=[],QW=0;   // bộ câu đang hiện và tuần lúc soạn, để lưu kết quả vào Ôn tập
 /* Quy tắc cố định của gia sư (tham số system) */
 const SYSTEM=`Bạn là gia sư Revit 2027 cho kiến trúc sư Việt Nam đang tự học để triển khai hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ (dự án mẫu: nhà phố 4 tầng 5×20 m, mã NP01). Học viên là người mới, chưa biết Revit, đã quen vẽ AutoCAD.
 Nguyên tắc trả lời:
@@ -190,8 +192,9 @@ Soạn đúng 3 câu hỏi trắc nghiệm tiếng Việt để kiểm tra bài 
 [{"q":"câu hỏi","o":["lựa chọn 1","lựa chọn 2","lựa chọn 3","lựa chọn 4"],"a":0,"why":"giải thích ngắn"}]`;
  try{
   const qs=parseQuiz((await callClaude(prompt,{maxTokens:6000})).text);
+  QS=qs;QW=W[S.cur][1];
   if(!qs.length)box.innerHTML='<p class="hint ans-err">Gia sư trả về bộ câu hỏi không đọc được. Bấm Thử lại để soạn bộ mới.</p><div class="row"><button type="button" class="btn btn-sm" data-retry>Thử lại</button></div>';
-  else box.innerHTML=qs.map((x,i)=>`<div class="q" data-a="${+x.a}"><p class="q-t"><b>${i+1}. ${esc(x.q)}</b></p><div class="opts">${x.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join("")}</div><p class="why" hidden>${esc(x.why||"")}</p></div>`).join("")+'<p class="score" id="score" role="status" hidden></p>';
+  else box.innerHTML=qs.map((x,i)=>`<div class="q" data-i="${i}" data-a="${+x.a}"><p class="q-t"><b>${i+1}. ${esc(x.q)}</b></p><div class="opts">${x.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join("")}</div><p class="why" hidden>${esc(x.why||"")}</p></div>`).join("")+'<p class="score" id="score" role="status" hidden></p>';
  }catch(err){showErr(box,err)}
  setBusy(false);
 }
@@ -200,8 +203,11 @@ function pick(o){
  $$(".opt",q).forEach(b=>{b.disabled=true;if(+b.dataset.j===a){b.classList.add("ok");b.insertAdjacentHTML("beforeend",`<span class="opt-flag">${icon("check","ic-sm")} Đáp án đúng</span>`)}});
  if(!ok){o.classList.add("no");o.insertAdjacentHTML("beforeend",`<span class="opt-flag">Bạn chọn, chưa đúng</span>`)}
  $(".why",q).hidden=false;
+ // Lưu câu và lựa chọn vào Ôn tập (trong tiến độ, đi theo file sao lưu)
+ const x=QS[+q.dataset.i];if(x)recordAnswer(x,QW,+o.dataset.j);
  const all=$$("#quizBox .q"),done=all.filter(x=>x.dataset.done);
- if(done.length===all.length){const s=$("#score"),n=done.filter(x=>x.dataset.ok==="1").length;s.hidden=false;s.textContent=`Đúng ${n}/${all.length}`+(n===all.length?". Đủ để qua tuần.":". Đọc lại phần giải thích rồi thử bộ câu mới.")}
+ if(done.length===all.length){const s=$("#score"),n=done.filter(x=>x.dataset.ok==="1").length;s.hidden=false;s.textContent=`Đúng ${n}/${all.length}`+(n===all.length?". Đủ để qua tuần.":". Đọc lại phần giải thích rồi thử bộ câu mới.");
+  s.insertAdjacentHTML("afterend",`<p class="hint">Đã lưu các câu này vào <a href="#on-tap">Ôn tập</a>: câu sai được hỏi lại ngày mai, câu đúng sau 3 ngày.</p>`)}
 }
 
 /* Mở ngăn Gia sư với câu hỏi điền sẵn (không tự gửi) */

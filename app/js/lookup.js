@@ -1,14 +1,16 @@
-/* Màn Tra cứu: một ô tìm, 3 tab (Thuật ngữ, Mã BEP, Pháp lý), mỗi tab giữ ô tìm và vị trí cuộn riêng */
+/* Màn Tra cứu: một ô tìm, 4 tab (Bài học, Thuật ngữ, Mã BEP, Pháp lý), mỗi tab giữ ô tìm và vị trí cuộn riêng.
+   Bài học là tab mặc định: tìm khắp 28 tuần, thuật ngữ và pháp lý (Ctrl+K nhảy vào đây). */
 import {$,$$,esc,norm,on,icon} from "./util.js";
 import {GL} from "./state.js";
 import {LOOKUP_TABS,navigate} from "./router.js";
 import {askAbout} from "./tutor.js";
 import {paintBep,initBep} from "./bep.js";
 import {paintLaw,showSource} from "./law.js";
+import {searchHtml} from "./search.js";
 
-const PLACE={"tu-dien":"Tìm thuật ngữ, ví dụ: family, khung tên, LOD","ma-bep":"Gõ mã hoặc vật liệu, ví dụ: WA, gạch, chống thấm","phap-ly":"Tìm điều luật, nguồn, ví dụ: giấy phép, N4"};
-let tab="tu-dien",gFilter="";
-const qs={"tu-dien":"","ma-bep":"","phap-ly":""},scrolls={};
+const PLACE={"bai-hoc":"Tìm bài học, thuật ngữ, pháp lý","tu-dien":"Tìm thuật ngữ, ví dụ: family, khung tên, LOD","ma-bep":"Gõ mã hoặc vật liệu, ví dụ: WA, gạch, chống thấm","phap-ly":"Tìm điều luật, nguồn, ví dụ: giấy phép, N4"};
+let tab="bai-hoc",gFilter="";
+const qs={"bai-hoc":"","tu-dien":"","ma-bep":"","phap-ly":""},scrolls={};
 let pendingGloss=-1;
 
 /* ---------- Thuật ngữ ---------- */
@@ -37,7 +39,8 @@ export function focusGloss(i){
 
 /* ---------- Tab và ô tìm ---------- */
 function paintTab(){
- if(tab==="tu-dien")paintGloss();
+ if(tab==="bai-hoc")$("#sres").innerHTML=searchHtml(qs[tab]);
+ else if(tab==="tu-dien")paintGloss();
  else if(tab==="ma-bep")paintBep(qs[tab]);
  else paintLaw(qs[tab]);
 }
@@ -73,7 +76,7 @@ export function initLookup(){
   b.addEventListener("click",()=>navigate("#tra-cuu/"+b.dataset.t));
   b.addEventListener("keydown",e=>{
    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
-   const i=LOOKUP_TABS.indexOf(b.dataset.t),n=LOOKUP_TABS[(i+(e.key==="ArrowRight"?1:2))%3];
+   const N=LOOKUP_TABS.length,i=LOOKUP_TABS.indexOf(b.dataset.t),n=LOOKUP_TABS[(i+(e.key==="ArrowRight"?1:N-1))%N];
    e.preventDefault();navigate("#tra-cuu/"+n);$("#lt-"+n).focus();
   });
  });
@@ -83,6 +86,14 @@ export function initLookup(){
   const b=e.target.closest("[data-ask]");if(!b)return;
   const g=GL.items[+b.dataset.ask];
   askAbout(`Giải thích giúp tôi thuật ngữ "${g[0]}" (${g[1]}) trong Revit, và nó dùng ở đâu trong bài tập NP01?`,b);
+ });
+ // Kết quả tìm bài học: ví dụ điền sẵn ô tìm; thuật ngữ mở đúng mục; pháp lý mang theo từ đang tìm sang tab Pháp lý
+ $("#sres").addEventListener("click",e=>{
+  const ex=e.target.closest("[data-ex]");
+  if(ex){search.value=qs[tab]=ex.dataset.ex;paintTab();search.focus();return}
+  const a=e.target.closest("a.s-hit");if(!a)return;
+  if(a.dataset.g!==undefined){e.preventDefault();focusGloss(+a.dataset.g)}
+  else if(a.dataset.lq)qs["phap-ly"]=qs["bai-hoc"];
  });
  initBep(()=>qs["ma-bep"]);
  on("reload",()=>{if(!$("#v-tra-cuu").hidden&&tab!=="tu-dien")paintTab()});

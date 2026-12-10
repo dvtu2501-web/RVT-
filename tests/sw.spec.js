@@ -7,7 +7,7 @@ test("service worker cài được và app mở lại được khi offline", asy
   await expect(page.locator("#weekTitle")).toBeVisible();
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
   expect(scope).toMatch(/\/RVT-\/$/);
-  expect(await page.evaluate(() => caches.keys())).toContain("rrl-v15");
+  expect(await page.evaluate(() => caches.keys())).toContain("rrl-v16");
   // Chờ SW kiểm soát trang (clients.claim) rồi mới ngắt mạng
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 

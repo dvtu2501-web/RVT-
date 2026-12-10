@@ -73,20 +73,29 @@
 
    <section class="view" id="v-lo-trinh" hidden><div id="map"></div></section>
 
+   <section class="view" id="v-on-tap" hidden><div id="review"></div></section>
+
    <section class="view view-wide" id="v-tra-cuu" hidden>
     <div class="lk-search">
-     <label class="sr-only" for="lkQ">Tìm thuật ngữ, mã BEP, điều luật</label>
+     <label class="sr-only" for="lkQ">Tìm bài học, thuật ngữ, mã BEP, điều luật</label>
      <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
-     <input type="search" id="lkQ" placeholder="Tìm thuật ngữ, mã BEP, điều luật" autocomplete="off">
+     <input type="search" id="lkQ" placeholder="Tìm bài học, thuật ngữ, mã BEP, điều luật" autocomplete="off">
      <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
     </div>
     <div class="seg" role="tablist" aria-label="Loại tra cứu">
-     <button type="button" role="tab" id="lt-tu-dien" data-t="tu-dien" aria-controls="lp-tu-dien" aria-selected="true">Thuật ngữ (<span id="cntGloss">0</span>)</button>
+     <button type="button" role="tab" id="lt-bai-hoc" data-t="bai-hoc" aria-controls="lp-bai-hoc" aria-selected="true">Bài học</button>
+     <button type="button" role="tab" id="lt-tu-dien" data-t="tu-dien" aria-controls="lp-tu-dien" aria-selected="false" tabindex="-1">Thuật ngữ (<span id="cntGloss">0</span>)</button>
      <button type="button" role="tab" id="lt-ma-bep" data-t="ma-bep" aria-controls="lp-ma-bep" aria-selected="false" tabindex="-1">Mã BEP</button>
      <button type="button" role="tab" id="lt-phap-ly" data-t="phap-ly" aria-controls="lp-phap-ly" aria-selected="false" tabindex="-1">Pháp lý</button>
     </div>
 
-    <div role="tabpanel" id="lp-tu-dien" aria-labelledby="lt-tu-dien">
+    <div role="tabpanel" id="lp-bai-hoc" aria-labelledby="lt-bai-hoc">
+     <h2 class="sr-only">Tìm trong bài học</h2>
+     <p class="lead">Tìm cùng lúc trong 28 tuần học (tên tuần, việc, bài tập NP01, đầu ra), thuật ngữ và phần pháp lý.</p>
+     <div id="sres"></div>
+    </div>
+
+    <div role="tabpanel" id="lp-tu-dien" aria-labelledby="lt-tu-dien" hidden>
      <p class="lead">Giải thích bằng lời thường, so sánh với cách làm trong AutoCAD hoặc khi làm nhà thật. Trong bài học, chữ có gạch chân chấm là thuật ngữ: chạm vào để xem nghĩa.</p>
      <div class="chips" id="gchips" role="group" aria-label="Lọc theo nhóm"></div>
      <label class="sel-wrap"><span class="sr-only">Lọc theo nhóm</span><select id="gsel"></select></label>
@@ -155,7 +164,7 @@
       <li><b>Nạp tiến độ từ file</b>: chọn file đó trên máy mới (hoặc sau khi cài lại). App gộp vào tiến độ đang có, không ghi đè.</li>
      </ul>
      <div class="row"><button type="button" class="btn btn-pri" id="exp">Lưu tiến độ ra file</button><button type="button" class="btn" id="impBtn">Nạp tiến độ từ file</button><input type="file" id="impFile" accept="application/json,.json" hidden></div>
-     <details class="fold"><summary>Chi tiết</summary><div class="fold-body"><p class="hint">Nếu cùng một mục có ở cả hai nơi, app giữ bản sửa sau cùng. File có đuôi .json, chỉ chứa việc đã tích, checklist, ghi chú và ngày đã học.</p></div></details>
+     <details class="fold"><summary>Chi tiết</summary><div class="fold-body"><p class="hint">Nếu cùng một mục có ở cả hai nơi, app giữ bản sửa sau cùng. File có đuôi .json, chỉ chứa việc đã tích, checklist, ghi chú, ngày đã học và câu trắc nghiệm đã làm (để ôn tập).</p></div></details>
     </section>
 
     <section class="set-group" aria-labelledby="h-ai">
@@ -185,7 +194,7 @@
      <dl class="keys">
       <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Tuần trước, tuần sau (màn Hôm nay, khi không đang gõ)</dd>
       <dt><kbd>Space</kbd></dt><dd>Tích việc đang chọn</dd>
-      <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd>Nhảy vào ô Tra cứu (máy Mac: <kbd>Cmd</kbd>+<kbd>K</kbd>)</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd>Nhảy vào ô tìm của Tra cứu (máy Mac: <kbd>Cmd</kbd>+<kbd>K</kbd>)</dd>
       <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Gửi câu hỏi cho gia sư</dd>
       <dt><kbd>Esc</kbd></dt><dd>Đóng ngăn gia sư, thuật ngữ hoặc hộp thoại</dd>
      </dl>
@@ -193,7 +202,7 @@
 
     <section class="set-group danger-zone" aria-labelledby="h-ng">
      <h2 id="h-ng">Vùng nguy hiểm</h2>
-     <p class="hint">Xóa bản tiến độ, ghi chú và checklist đang lưu trên máy này. Nên lưu ra file trước.</p>
+     <p class="hint">Xóa bản tiến độ, ghi chú, checklist và câu ôn tập đang lưu trên máy này. Nên lưu ra file trước.</p>
      <div class="row"><button type="button" class="btn btn-danger" id="wipe">Xóa bản trên máy này</button></div>
     </section>
    </section>

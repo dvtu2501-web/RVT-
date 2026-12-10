@@ -1,6 +1,6 @@
 /* Điểm vào: nối các module, điều hướng giữa 5 màn, phím tắt */
 import {$,$$,on} from "./util.js";
-import {S,W} from "./state.js";
+import {S,W,setVal} from "./state.js";
 import {startRouter,navigate} from "./router.js";
 import {initShell,setView,paintChrome} from "./ui-shell.js";
 import {initNet,registerSW} from "./net.js";
@@ -14,16 +14,20 @@ import {initLookup,showLookup,focusSearch} from "./lookup.js";
 import {initRelease,renderRelease} from "./release.js";
 import {initSettings,showSettings} from "./settings.js";
 import {initReminder,pushMeta,checkReminder} from "./reminder.js";
+import {initReview,renderReview} from "./review.js";
 
 const SHOW={
  "hom-nay":()=>renderToday(),
  "lo-trinh":()=>renderMap(),
  "tra-cuu":r=>showLookup(r),
  "phat-hanh":()=>renderRelease(),
- "cai-dat":()=>showSettings()};
+ "cai-dat":()=>showSettings(),
+ "on-tap":()=>renderReview()};
 let view=null;
 
 function enter(r,initial){
+ // Liên kết #hom-nay/N (kết quả tìm kiếm): chọn tuần N trước khi vẽ
+ if(r.week!=null&&r.week<W.length&&r.week!==S.cur)setVal("cur",r.week);
  const changed=r.view!==view;view=r.view;
  $$(".view").forEach(s=>{s.hidden=s.id!=="v-"+r.view});
  setView(r.view);
@@ -53,7 +57,7 @@ function keys(){
 }
 
 initShell();initInstall();initNet();initReminder();
-initToday();initMap();initLookup();initRelease();initSettings();initTutor();initTerms();
+initToday();initMap();initLookup();initRelease();initSettings();initTutor();initTerms();initReview();
 on("progress",paintChrome);on("reload",reload);
 on("persist",paintChrome);
 paintChrome();keys();

@@ -20,7 +20,8 @@ function paintRem(){
  $("#remMsg").textContent=remStatus();
 }
 const MODELS=["claude-sonnet-5-5","claude-opus-5-5","claude-haiku-5-5"];
-/* File tiến độ thường vài chục KB, tối đa khoảng 2 MB khi cả 28 ghi chú dài hết cỡ 20.000 ký tự. Quá 5 MB: không đọc, tránh treo trang. */
+/* File tiến độ thường vài chục KB; tối đa khoảng 2 MB khi cả 28 ghi chú dài hết cỡ 20.000 ký tự, cộng tối đa khoảng 1,5 MB cho 300 câu ôn tập hết cỡ.
+   Quá 5 MB: không đọc, tránh treo trang. */
 const MAX_IMPORT=5*1024*1024;
 function paintAi(){
  // Mỗi lần vẽ lại (mở Cài đặt, nạp file): khóa luôn trở về dạng ẩn
@@ -96,7 +97,7 @@ export function initSettings(){
  // Vùng nguy hiểm
  $("#wipe").addEventListener("click",async()=>{
   const ok=await confirmBox({title:"Xóa bản tiến độ trên máy này?",
-   body:"Xóa tiến độ, ghi chú và checklist đang lưu trên máy này. Không hoàn tác được trừ khi bạn đã lưu ra file. Nên lưu ra file trước.",focus:2,
+   body:"Xóa tiến độ, ghi chú, checklist và câu ôn tập đang lưu trên máy này. Không hoàn tác được trừ khi bạn đã lưu ra file. Nên lưu ra file trước.",focus:2,
    actions:[{label:"Lưu ra file trước",kind:"pri",keep:true,run:exportJson},{label:"Xóa bản trên máy này",value:true,kind:"danger"},{label:"Giữ nguyên",value:false}]});
   if(ok){resetState();flags.saveFailed=false;emit("reload");toast("Đã xóa bản tiến độ trên máy này")}
  });

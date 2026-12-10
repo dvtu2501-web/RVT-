@@ -160,6 +160,7 @@ td code,.code{font-family:var(--font-cond);font-weight:700;color:var(--accent);o
 .opt.no{border-color:var(--danger);background:var(--danger-bg);color:var(--danger)}
 .opt-flag{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:700}
 .why{font-size:var(--fs-sm);color:var(--text-2);margin-top:var(--s-2)}
+.q-t,.opt,.why{overflow-wrap:anywhere}
 .score{font:700 var(--fs-lg) var(--font-cond);margin-top:var(--s-3)}
 
 /* Hộp thoại xác nhận thay confirm() */

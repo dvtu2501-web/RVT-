@@ -11,7 +11,9 @@ let isOpen=false,from=null,hist=false,goHash=null;
 
 /* ---------- Thanh đỉnh và nav ---------- */
 export function setView(view){
- $$(".nav-link").forEach(a=>{a.dataset.v===view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+ // Màn Ôn tập mở từ Hôm nay nên giữ Hôm nay sáng trên thanh điều hướng
+ const nv=view==="on-tap"?"hom-nay":view;
+ $$(".nav-link").forEach(a=>{a.dataset.v===nv?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
  const t=$("#tbTitle");t.textContent=VIEWS[view];
  // Màn Hôm nay có h1 riêng là tên tuần; các màn khác lấy tên màn làm h1
  if(view==="hom-nay")t.removeAttribute("role");else t.setAttribute("role","heading");

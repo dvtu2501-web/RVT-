@@ -3,6 +3,7 @@ import {$,$$,esc,on,toast,icon,fillBars} from "./util.js";
 import {S,W,STAGES,setVal,wDone,streak,flags} from "./state.js";
 import {makeLinker} from "./terms.js";
 import {installOffered,promptInstall,dismissInstall} from "./install.js";
+import {reviewCard} from "./review.js";
 
 const key=(w,i)=>w[1]+"-"+i;
 const weekBtn=(w,dir,where)=>{
@@ -46,6 +47,7 @@ export function renderToday(){
  ${w[1]<=3?`<div class="banner info beg">${icon("info")}<div><p>Mới bắt đầu với Revit? Chạm vào chữ gạch chân chấm để xem nghĩa.</p></div></div>`:""}
  <ul class="tasks" id="tasks">${tasks}</ul>
  <div id="wkDone">${doneCard(w)}</div>
+ <div id="tdReview">${reviewCard()}</div>
  <hr class="dim">
  <details class="fold"${d0===0?" open":""}><summary>Bài tập NP01</summary><div class="fold-body">${np}</div></details>
  <details class="fold"><summary>Đầu ra để qua tuần</summary><div class="fold-body">${out}</div></details>
@@ -118,5 +120,6 @@ export function initToday(){
  window.addEventListener("pagehide",flushNote);
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushNote()});
  on("install",()=>{const b=$("#tdBanners");if(b)b.innerHTML=banners()});
+ on("quiz",()=>{const r=$("#tdReview");if(r)r.innerHTML=reviewCard()});
  on("persist",()=>{const b=$("#tdBanners");if(b&&!!b.querySelector(".banner.danger")!==flags.saveFailed)b.innerHTML=banners()});
 }

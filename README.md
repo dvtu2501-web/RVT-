@@ -12,7 +12,7 @@ app/                  Trang tĩnh, đưa lên GitHub Pages
   css/                tokens (màu, cỡ chữ), bố cục, thành phần, từng màn
   js/                 ES module, không cần build: main, state (lưu và gộp tiến độ), router,
                       today, map, lookup, bep, law, release, tutor (gia sư AI), settings,
-                      reminder, net, ...
+                      reminder, net, learn (ôn tập, thống kê), review (màn Ôn tập), search, ...
   data.js             28 tuần, 6 giai đoạn pháp lý, nguồn N1–N11, checklist 14 mục
   gloss.js            Từ điển 65 thuật ngữ cho người mới
   bep-codes.json      Bảng mã BEP, CHỈ có trên máy bạn (nằm trong .gitignore)
@@ -33,9 +33,17 @@ chay-app.bat          Chạy app trên máy bằng một cú bấm đúp
 - Gia sư AI dùng khóa API của chính bạn, dán ở Cài đặt, chỉ lưu trong trình duyệt và chỉ gửi tới api.anthropic.com. Chỉ nên dùng trên máy cá nhân.
 - CSP chỉ cho phép script của app, font Google và kết nối tới api.anthropic.com.
 
+## Tính năng học
+
+- **Hôm nay:** tuần đang học, tích việc, ghi chú theo tuần, thẻ Ôn tập khi có câu đến hạn.
+- **Gia sư AI và trắc nghiệm:** hỏi đáp và bộ 3 câu trắc nghiệm theo tuần (khóa API của bạn). Câu đã làm được lưu lại.
+- **Ôn tập ngắt quãng** (`#on-tap`): hỏi lại câu trắc nghiệm đã làm theo lịch 1, 3, 7, 14, 30 ngày; sai thì hỏi lại ngày mai. Không gọi API, chạy cả khi mất mạng.
+- **Thống kê 7 ngày** ở Lộ trình: việc đã xong, ngày học và chuỗi ngày, tỉ lệ trả lời đúng, số câu cần ôn.
+- **Tìm bài học** ở Tra cứu (tab Bài học, `Ctrl+K`): tìm trong 28 tuần, thuật ngữ và pháp lý, có dấu hay không dấu đều được.
+
 ## Tiến độ
 
-Luôn lưu trên máy (localStorage). Chuyển máy hoặc sao lưu bằng "Lưu tiến độ ra file" và "Nạp tiến độ từ file" trong Cài đặt; hai bản được gộp theo dấu thời gian từng mục.
+Luôn lưu trên máy (localStorage), gồm cả câu trắc nghiệm đã làm (tối đa 300 câu). Chuyển máy hoặc sao lưu bằng "Lưu tiến độ ra file" và "Nạp tiến độ từ file" trong Cài đặt; hai bản được gộp theo dấu thời gian từng mục.
 
 ## Chạy thử trên máy
 
