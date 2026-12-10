@@ -91,6 +91,7 @@
 .danger-zone h2{color:var(--danger)}
 .conn-msg.is-ok{color:var(--ok);font-weight:600}
 .conn-msg.is-err{color:var(--danger);font-weight:600}
+.fld-h{margin-top:var(--s-5)}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:var(--s-2) var(--s-4);margin:0;font-size:var(--fs-sm)}
 .keys dt{white-space:nowrap}.keys dd{margin:0;color:var(--text-2)}
 

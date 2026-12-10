@@ -167,6 +167,11 @@
      <label class="fld">Chế độ gia sư<select id="model"><option value="claude-sonnet-5-5">Cân bằng (khuyên dùng) · Sonnet 5.5</option><option value="claude-opus-5-5">Kỹ nhất, chậm và đắt hơn · Opus 5.5</option><option value="claude-haiku-5-5">Nhanh, rẻ hơn · Haiku 5.5</option></select></label>
      <div class="row"><button type="button" class="btn btn-pri" id="keySave">Lưu khóa</button><button type="button" class="btn" id="keyClear">Xóa khóa</button></div>
      <p class="hint conn-msg" id="keyMsg" role="status"></p>
+     <h3 class="fld-h">Mức dùng tháng này</h3>
+     <p id="useStat" role="status"></p>
+     <label class="fld">Hạn mức mỗi tháng, đơn vị USD (để trống nếu không giới hạn)<input type="number" id="limitUsd" min="0" step="0.5" inputmode="decimal" placeholder="Ví dụ 5"></label>
+     <div class="row"><button type="button" class="btn" id="useReset">Đặt lại bộ đếm</button></div>
+     <p class="hint">Số lượt và số token do app tự đếm trên máy này, chi phí là ước tính theo bảng giá trong app (ước tính, có thể lệch so với hóa đơn). Giá thật xem ở anthropic.com/pricing, số dư thật ở console.anthropic.com. Khi chi phí ước tính chạm hạn mức, gia sư dừng gửi câu hỏi cho tới khi bạn tăng hạn mức, đặt lại bộ đếm hoặc sang tháng mới.</p>
     </section>
 
     <section class="set-group" aria-labelledby="h-bep">
@@ -215,7 +220,7 @@
    <form class="compose" id="askForm">
     <label class="sr-only" for="ask">Câu hỏi cho gia sư</label>
     <textarea id="ask" maxlength="1500" rows="2" placeholder="Ví dụ: vì sao tường của tôi không join với sàn?"></textarea>
-    <div class="row"><button type="submit" class="btn btn-pri" id="askBtn">Hỏi</button><button type="button" class="btn" id="quizBtn">Tạo 3 câu trắc nghiệm</button></div>
+    <div class="row"><button type="submit" class="btn btn-pri" id="askBtn">Hỏi</button><button type="button" class="btn" id="quizBtn">Tạo 3 câu trắc nghiệm</button><button type="button" class="btn" id="stopBtn" hidden>Dừng</button></div>
     <p class="hint">Ctrl+Enter để gửi.</p>
    </form>
   </div>

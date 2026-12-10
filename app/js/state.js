@@ -13,10 +13,11 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 for(const k of ["done","rel","notes","days","t"])if(!S[k]||typeof S[k]!=="object"||Array.isArray(S[k]))S[k]={};
 if(!(S.cur>=0&&S.cur<W.length))S.cur=0;
 
-export const SET={model:"claude-sonnet-5-5",remTime:"20:00",remOn:false,theme:"auto",apiKey:"",lastNotified:""};
+export const SET={model:"claude-sonnet-5-5",remTime:"20:00",remOn:false,theme:"auto",apiKey:"",lastNotified:"",limitUsd:""};
 try{Object.assign(SET,JSON.parse(localStorage.getItem(SKEY)||"{}"))}catch(e){}
 export const saveSet=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SET))}catch(e){}};
 if(typeof SET.apiKey!=="string")SET.apiKey="";
+if(!(+SET.limitUsd>0))SET.limitUsd="";   // hạn mức USD mỗi tháng của gia sư; rỗng = không giới hạn
 // Dọn các mục của bản cũ (địa chỉ máy chủ, mã riêng, giờ đồng bộ): không còn dùng
 {let old=false;for(const k of ["apiBase","token","lastSync","syncUrl","syncTok"])if(k in SET){delete SET[k];old=true}if(old)saveSet()}
 

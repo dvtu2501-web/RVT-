@@ -4,6 +4,7 @@ import {S,SET,saveSet,merge,isState,persist,resetState,flags} from "./state.js";
 import {canInstall,promptInstall} from "./install.js";
 import {remStatus,enableReminder,disableReminder,setRemTime,downloadIcs} from "./reminder.js";
 import {hasBep,bepCount} from "./bep.js";
+import {readUse,resetUse,limitUsd,fmtUsd} from "./usage.js";
 
 /* ---------- Giao diện sáng, tối ---------- */
 export function applyTheme(){
@@ -28,6 +29,11 @@ function paintAi(){
  $("#model").value=MODELS.includes(SET.model)?SET.model:MODELS[0];
  $("#keyClear").disabled=!SET.apiKey;
 }
+function paintUse(){
+ const u=readUse(),l=limitUsd(),n=x=>x.toLocaleString("vi-VN");
+ $("#useStat").textContent=`Tháng ${u.m.slice(5)}/${u.m.slice(0,4)}: ${n(u.n)} lượt hỏi, ${n(u.in)} token gửi đi, ${n(u.out)} token nhận về. Chi phí ước tính: ${fmtUsd(u.usd)}`+(l?` trên hạn mức ${fmtUsd(l)}`+(u.usd>=l?". Đã chạm hạn mức, gia sư tạm dừng.":"."):". Chưa đặt hạn mức.");
+ $("#limitUsd").value=l||"";
+}
 function paintBepSet(){
  const has=hasBep();
  $("#bepStat").textContent=has?"Đã nạp bảng mã BEP trên máy này ("+bepCount()+" mã).":"Chưa có bảng mã BEP trên máy này.";
@@ -35,7 +41,7 @@ function paintBepSet(){
 }
 /* Gọi khi mở màn Cài đặt hoặc khi dữ liệu thay đổi từ nơi khác */
 export function showSettings(){
- applyTheme();paintRem();paintAi();paintBepSet();
+ applyTheme();paintRem();paintAi();paintUse();paintBepSet();
  $("#instRow").hidden=!canInstall();
 }
 
@@ -82,6 +88,10 @@ export function initSettings(){
    actions:[{label:"Xóa khóa",value:true,kind:"danger"},{label:"Giữ nguyên",value:false}]});
   if(ok){SET.apiKey="";saveSet();paintAi();const m=$("#keyMsg");m.className="hint conn-msg";m.textContent="Đã xóa khóa khỏi máy này."}
  });
+
+ // Bộ đếm và hạn mức chi tiêu của gia sư
+ $("#limitUsd").addEventListener("change",()=>{const v=+$("#limitUsd").value;SET.limitUsd=v>0&&isFinite(v)?Math.round(v*100)/100:"";saveSet();paintUse()});
+ $("#useReset").addEventListener("click",()=>{resetUse();paintUse();toast("Đã đặt lại bộ đếm tháng này")});
 
  // Vùng nguy hiểm
  $("#wipe").addEventListener("click",async()=>{
