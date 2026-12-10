@@ -63,7 +63,7 @@ window.RRL_GLOSS = {
 ["Review Warnings","Xem cảnh báo","Danh sách lỗi Revit phát hiện như tường chồng nhau. Càng ít càng tốt.","Chất lượng",["Warnings"]],
 ["Audit","Kiểm tra sửa file","Tùy chọn khi mở file để Revit tự sửa lỗi bên trong file.","Chất lượng",[]],
 ["QA/QC","Kiểm soát chất lượng","Tự kiểm tra hồ sơ theo checklist trước khi gửi đi.","Chất lượng",[]],
-["BEP","Kế hoạch thực hiện BIM","Tài liệu quy định cách một văn phòng làm Revit: đặt tên, chia file, kiểm tra. Bản Archivina viết cho cao tầng, app này chỉ lấy phần hợp nhà dân.","Hồ sơ",[]],
+["BEP","Kế hoạch thực hiện BIM","Tài liệu quy định cách một văn phòng làm Revit: đặt tên, chia file, kiểm tra. Bản Archivina viết cho cao tầng, app này chỉ lấy phần hợp với nhà dân.","Hồ sơ",[]],
 ["LOD","Mức độ chi tiết mô hình","Thang 100–400: 100 là khối thô, 400 là đủ chi tiết thi công. Hồ sơ thi công nhà dân cần khoảng 350–400.","Hồ sơ",[]],
 ["IFC","Định dạng mô hình mở","File mô hình đọc được bằng phần mềm khác ngoài Revit. Nhà dân thường chỉ cần khi đối tác yêu cầu.","Hồ sơ",[]],
 ["DWG","File AutoCAD","Xuất từ Revit sang AutoCAD để gửi người chưa dùng Revit.","Hồ sơ",[]],

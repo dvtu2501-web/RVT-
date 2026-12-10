@@ -43,7 +43,7 @@ export function renderToday(){
   <div class="wk-nav">${weekBtn(w,-1,"top")}${weekBtn(w,1,"top")}</div>
  </header>
  <div class="prog-row" id="wkProg">${progressHtml(w)}</div>
- ${w[1]<=3?`<div class="banner info beg">${icon("info")}<div><p>Mới bắt đầu với Revit? Chạm vào chữ gạch chấm để xem nghĩa.</p></div></div>`:""}
+ ${w[1]<=3?`<div class="banner info beg">${icon("info")}<div><p>Mới bắt đầu với Revit? Chạm vào chữ gạch chân chấm để xem nghĩa.</p></div></div>`:""}
  <ul class="tasks" id="tasks">${tasks}</ul>
  <div id="wkDone">${doneCard(w)}</div>
  <hr class="dim">
