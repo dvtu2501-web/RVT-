@@ -4,9 +4,10 @@ import {today} from "./util.js";
 import {SET} from "./state.js";
 
 export const UKEY="rrl-usage";
-/* GIÁ ƯỚC TÍNH, USD cho 1 triệu token [vào, ra]. Chỉ để ước lượng chi phí trong app, không phải hóa đơn.
+/* GIÁ ƯỚC TÍNH, USD cho 1 triệu token [vào, ra], theo bảng giá Anthropic ngày 03/11/2026.
+   Chỉ để ước lượng chi phí trong app, không phải hóa đơn (không tính giảm giá cache; Haiku đắt hơn khi câu hỏi trên 100 nghìn token).
    Kiểm tra lại giá thật ở anthropic.com/pricing và sửa bảng này khi giá hoặc model đổi. */
-export const PRICE={"claude-sonnet-5-5":[3,15],"claude-opus-5-5":[5,25],"claude-haiku-5-5":[1,5]};
+export const PRICE={"claude-sonnet-5-5":[2,10],"claude-opus-5-5":[4,20],"claude-haiku-5-5":[0.1,0.5]};
 
 const num=x=>Number.isFinite(+x)&&+x>0?+x:0;
 const month=()=>today().slice(0,7);

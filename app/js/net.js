@@ -21,5 +21,14 @@ export function initNet(){
 }
 export async function registerSW(){
  if(!("serviceWorker" in navigator)||location.protocol==="file:")return;
+ /* Có bản mới (SW mới nắm trang): tải lại một lần để HTML, JS, CSS cùng một bản.
+    Đang gõ trong ô nhập thì đợi tới khi ẩn trang mới tải lại, để không cắt ngang. Lần cài đầu (chưa có SW) thì không cần. */
+ const had=!!navigator.serviceWorker.controller;let reloading=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(!had||reloading)return;reloading=true;
+  const a=document.activeElement,typing=a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT");
+  if(!typing)return location.reload();
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")location.reload()});
+ });
  try{swReg=await navigator.serviceWorker.register("sw.js");swReg=await navigator.serviceWorker.ready}catch(e){}
 }

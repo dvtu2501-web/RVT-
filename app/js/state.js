@@ -66,10 +66,12 @@ export const isState=x=>isObj(x)&&isObj(x.t);
    Trả về true nếu có gì đổi. */
 export function merge(remote){
  if(!isState(remote))return false;
- const limit=Date.now()+5*60*1000,get=(b,id)=>isObj(remote[b])&&Object.hasOwn(remote[b],id)?remote[b][id]:undefined,ops=[];
+ const now=Date.now(),limit=now+5*60*1000,get=(b,id)=>isObj(remote[b])&&Object.hasOwn(remote[b],id)?remote[b][id]:undefined,ops=[];
  for(const k of Object.keys(remote.t)){
-  const ts=remote.t[k];
-  if(typeof ts!=="number"||!isFinite(ts)||ts>limit||ts<=(Object.hasOwn(S.t,k)?S.t[k]:0))continue;
+  let ts=remote.t[k];
+  if(typeof ts!=="number"||!isFinite(ts))continue;
+  if(ts>limit)ts=now;   // máy kia chạy giờ nhanh: hạ dấu thời gian về giờ hiện tại thay vì bỏ mục
+  if(ts<=(Object.hasOwn(S.t,k)?S.t[k]:0))continue;
   const [kind,id]=split(k);
   if(k==="cur"){const v=+remote.cur;ops.push([k,ts,"cur","",Math.max(0,Math.min(W.length-1,isFinite(v)?Math.trunc(v):0))]);continue}
   // Object.hasOwn: "__proto__", "constructor"... không được rơi vào thuộc tính kế thừa của object

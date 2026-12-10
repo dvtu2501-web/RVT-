@@ -17,7 +17,7 @@ permissions: {}
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false   # không hủy lần deploy đang chạy; lần đẩy sau xếp hàng chờ
 
 # Mọi action ghim theo commit SHA đầy đủ (tag có thể bị dời). Chú thích là phiên bản tương ứng.
 # Cả 6 bản đều chạy trên Node 24. Nâng cấp: tra SHA mới bằng

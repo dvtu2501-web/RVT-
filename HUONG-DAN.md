@@ -15,10 +15,11 @@ Khi chạy cách này, file `app/bep-codes.json` (nếu có trên máy) được
 
 Repo: https://github.com/dvtu2501-web/RVT- · Địa chỉ app: https://dvtu2501-web.github.io/RVT-/
 
-Mỗi lần đẩy mã lên nhánh `main` có thay đổi trong `app/`, GitHub Actions (file `.github/workflows/pages.yml`) tự làm hai việc:
+Mỗi lần đẩy mã lên nhánh `main` có thay đổi trong `app/`, GitHub Actions (file `.github/workflows/pages.yml`) tự làm ba việc (workflow cũng chạy khi đổi `tests/`, `package*.json` hay `playwright.config.js`):
 
-1. Kiểm tra: cú pháp JavaScript, danh sách file của service worker, và **chặn nếu có `bep-codes.json` trong `app/`**.
-2. Đưa thư mục `app/` lên GitHub Pages.
+1. Kiểm tra: cú pháp JavaScript, danh sách file của service worker, và **chặn nếu có `bep-codes*.json` ở bất kỳ đâu trong repo**.
+2. Chạy bộ kiểm thử Playwright. Có bài hỏng thì dừng, không deploy.
+3. Đưa thư mục `app/` lên GitHub Pages.
 
 Lần đầu, vào repo › **Settings** › **Pages** › **Source** chọn **GitHub Actions** (nếu chưa được bật sẵn). Xem tiến trình ở thẻ **Actions**.
 

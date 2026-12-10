@@ -48,7 +48,7 @@ Kết luận ngắn: không có lỗi mức Cao. Khóa API không lọt vào log
 ### A4. Trang 404.html không có CSP. Mức Thấp. ĐÃ SỬA
 
 - **Mô tả.** GitHub Pages trả `404.html` cho mọi đường dẫn không có thật dưới `/RVT-/`, nhưng trang này không có CSP. Hiện trang không có script nên chưa khai thác được. CSP chặn trước, phòng khi sau này có người thêm script.
-- **Đã làm.** Thêm CSP `default-src 'none'` và cho khối `<style>` chạy bằng mã băm sha256. Có hai mã băm: bản xuống dòng LF (git lưu LF, GitHub phục vụ LF) và bản CRLF (bản checkout trên Windows, do `core.autocrlf=true`). Thêm `referrer no-referrer`. `_headers` cũng thêm hai mã băm này, để trên Cloudflare header CSP không chặn style của 404.
+- **Đã làm.** Thêm CSP `default-src 'none'` và cho khối `<style>` chạy bằng mã băm sha256. Lúc rà soát có hai mã băm: bản LF và bản CRLF. (Cập nhật ở việc 4: `.gitattributes` buộc LF nên nay chỉ còn mã băm LF.) Thêm `referrer no-referrer`. `_headers` cũng thêm hai mã băm này, để trên Cloudflare header CSP không chặn style của 404.
 - **Khi sửa CSS của 404.html** phải tính lại mã băm, nếu không trang mất màu (nội dung vẫn hiện). Lệnh tính lại:
   `python -c "import re,hashlib,base64;m=re.search(r'<style>(.*?)</style>',open('app/404.html',encoding='utf-8',newline='').read(),re.S).group(1).replace('\r\n','\n');[print(base64.b64encode(hashlib.sha256(v.encode()).digest()).decode()) for v in (m,m.replace('\n','\r\n'))]"`
 - **File.** `app/404.html:5-7`, `app/_headers:6`.
@@ -171,7 +171,7 @@ Kết luận ngắn: không có lỗi mức Cao. Khóa API không lọt vào log
 - `python -c "yaml.safe_load(...)"` cho `pages.yml`: đọc được. Quyền cấp workflow `{}`; job `deploy` có `contents: read, pages: write, id-token: write`.
 - Bước chặn BEP mới: trên thư mục làm việc tìm thấy `./app/bep-codes.json` (đúng, file có thật trên máy). Trên bản sao chỉ gồm file git theo dõi: không tìm thấy, bước sẽ qua.
 - Bước kiểm SHELL chạy cục bộ: đủ 32 file.
-- Chạy thật bằng `python -m http.server 8837 -d app` và Edge headless (playwright-core), API Anthropic được thay bằng route giả. Kịch bản: `C:\Users\Tu\AppData\Local\Temp\claude\s\699830040251\scratchpad\qa\sec-audit.mjs`. Kết quả **34/34 đạt**:
+- Chạy thật bằng `python -m http.server 8837 -d app` và Edge headless (playwright-core), API Anthropic được thay bằng route giả. Kịch bản thử nằm ngoài repo (thư mục tạm); nay đã thay bằng bộ kiểm thử trong `tests/`. Kết quả **34/34 đạt**:
   - Service worker điều khiển trang. Không có vi phạm CSP nào trên app (bắt sự kiện `securitypolicyviolation`), không có lỗi JS. Console chỉ có dòng 401 do chính bài thử 401 gây ra.
   - Thanh tiến độ ở Hôm nay và Lộ trình vẫn có độ rộng đúng sau khi bỏ style nội tuyến.
   - Hash URL độc (`#<img onerror>`, `#tra-cuu/"><img>`): không chạy, về đúng màn. `#src-N4` vẫn mở đúng nguồn. 11 link nguồn đều `https://` và có `noreferrer`.

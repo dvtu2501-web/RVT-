@@ -30,9 +30,9 @@ Ghi chú của học viên: ${(S.notes[w[1]]||"(chưa có)").slice(0,1500)}`};
 
 const API="https://api.anthropic.com/v1/messages";
 const MODELS=["claude-sonnet-5-5","claude-opus-5-5","claude-haiku-5-5"];
-const MAX_PROMPT=8000,MAX_TOKENS=2000;   // MAX_TOKENS: trần cứng của một câu trả lời, dù nơi gọi xin bao nhiêu
+const MAX_PROMPT=8000,MAX_TOKENS=8000;   // MAX_TOKENS: trần cứng của một câu trả lời, dù nơi gọi xin bao nhiêu
 const keyOk=k=>/^[\x21-\x7e]+$/.test(k);   // chỉ ký tự in được, nếu không trình duyệt không gửi được header
-const IDLE=60000;   // quá 60 giây không nhận thêm byte nào thì ngắt
+const IDLE=60000;   // quá 60 giây không nhận thêm byte nào thì ngắt (yêu cầu không truyền luồng: cho 120 giây, vì chỉ nhận byte khi xong)
 const fail=(code,detail="",status,extra)=>Object.assign(new Error(code),{code,detail,status},extra);
 /* Lỗi mà bấm "Thử lại" có thể khỏi */
 const RETRY=new Set(["network","timeout","busy","overloaded","server","cut"]);
@@ -40,7 +40,8 @@ const STREAM_ERR={overloaded_error:"overloaded",rate_limit_error:"busy",api_erro
 
 /* Gọi thẳng Claude bằng khóa của người dùng. Khóa chỉ nằm trong header, không ghi log, URL, thông báo lỗi hay cache.
    Trả về {text,cut}; cut=true nếu câu trả lời bị cắt vì chạm trần độ dài. Lỗi có thể mang err.partial (phần đã nhận). */
-async function callClaude(prompt,{stream=false,onText,maxTokens=1500}={}){
+/* Model 5.5 luôn suy nghĩ trước khi trả lời và phần suy nghĩ tính vào max_tokens, nên trần phải rộng; effort thấp để nhanh và rẻ. */
+async function callClaude(prompt,{stream=false,onText,maxTokens=4000,effort="low"}={}){
  const key=(SET.apiKey||"").trim();
  if(!key)throw fail("no_key");
  if(!keyOk(key))throw fail("bad_key");
@@ -49,7 +50,7 @@ async function callClaude(prompt,{stream=false,onText,maxTokens=1500}={}){
  if(!navigator.onLine)throw fail("offline");
  const model=MODELS.includes(SET.model)?SET.model:MODELS[0];
  const c=new AbortController();let timedOut=false,timer,res,out="",done=false,cut=false;const u={i:0,o:0};
- const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{timedOut=true;c.abort()},IDLE)};
+ const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{timedOut=true;c.abort()},stream?IDLE:2*IDLE)};
  ctl=c;stopped=false;arm();
  const num=x=>Number.isFinite(+x)?+x:0;
  const ev1=ev=>{
@@ -64,7 +65,7 @@ async function callClaude(prompt,{stream=false,onText,maxTokens=1500}={}){
  try{
   res=await fetch(API,{method:"POST",signal:c.signal,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",
    headers:{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"},
-   body:JSON.stringify({model,max_tokens:Math.min(Math.max(+maxTokens||1500,64),MAX_TOKENS),stream,system:SYSTEM,messages:[{role:"user",content:bepContext()+prompt}]})});
+   body:JSON.stringify({model,max_tokens:Math.min(Math.max(+maxTokens||4000,64),MAX_TOKENS),output_config:{effort},stream,system:SYSTEM,messages:[{role:"user",content:bepContext()+prompt}]})});
   if(!res.ok){
    let message="";try{message=String((await res.json()).error?.message||"")}catch(e){}
    message=message.split(key).join("…").slice(0,300);   // phòng máy chủ lặp lại khóa trong thông báo
@@ -133,7 +134,7 @@ async function ask(q){
  box.innerHTML='<div class="ans">Gia sư đang trả lời…</div>';const a=box.firstChild;
  const prompt=ctx()+"\n\nCâu hỏi của học viên: "+q+"\n\nTrả lời bằng tiếng Việt, ngắn gọn, cụ thể theo thao tác Revit 2027 (đường dẫn menu, tên lệnh tiếng Anh). Gắn với bài tập NP01 khi phù hợp. Nếu không chắc chi tiết của Revit 2027 hoặc văn bản pháp lý, nói rõ. Tối đa khoảng 8 câu. Nếu là thao tác, viết thành các bước đánh số 1, 2, 3.";
  try{
-  const r=await callClaude(prompt,{stream:true,onText:t=>{a.textContent=t;a.scrollIntoView({block:"nearest"})}});
+  const r=await callClaude(prompt,{stream:true,effort:"medium",onText:t=>{a.textContent=t;a.scrollIntoView({block:"nearest"})}});
   a.textContent=r.text||"(Không có câu trả lời)";
   if(r.cut)box.insertAdjacentHTML("beforeend",'<p class="hint">Câu trả lời bị cắt vì chạm giới hạn độ dài. Hỏi gọn hơn, hoặc hỏi tiếp phần còn lại.</p>');
  }catch(err){showErr(box,err,a)}
@@ -152,10 +153,14 @@ function objs(s){
 /* Một câu hợp lệ: có chữ hỏi, từ 2 lựa chọn, đáp án là chỉ số (hoặc chữ A-D) nằm trong các lựa chọn */
 function fixQ(x){
  if(!x||typeof x!=="object"||!x.q||!Array.isArray(x.o))return null;
- const o=x.o.filter(t=>t!=null&&t!=="").map(t=>String(t).replace(/^\s*[A-Da-d][.)]\s+/,""));let a=x.a;
+ const raw=x.o.map(t=>t==null?"":String(t).replace(/^\s*[A-Da-d][.)]\s+/,"").trim());let a=x.a;
  if(typeof a==="string"&&/^\s*[A-Da-d]\s*$/.test(a))a=a.trim().toUpperCase().charCodeAt(0)-65;
  if(!(typeof a==="number"||(typeof a==="string"&&a.trim()!=="")))return null;
- return o.length>=2&&Number.isInteger(+a)&&+a>=0&&+a<o.length?{q:String(x.q),o,a:+a,why:typeof x.why==="string"?x.why:""}:null;
+ a=+a;
+ // Đối chiếu đáp án trên mảng gốc rồi mới bỏ lựa chọn rỗng, để chỉ số không bị lệch
+ if(!Number.isInteger(a)||a<0||a>=raw.length||!raw[a])return null;
+ const o=raw.filter(Boolean),na=raw.slice(0,a).filter(Boolean).length;
+ return o.length>=2?{q:String(x.q),o,a:na,why:typeof x.why==="string"?x.why:""}:null;
 }
 /* Đọc bộ câu hỏi từ câu trả lời của model: chịu được rào mã ```json, chữ thừa trước sau, object bọc ngoài, JSON cụt. Không bao giờ ném lỗi. */
 function parseQuiz(v){
@@ -184,7 +189,7 @@ Soạn đúng 3 câu hỏi trắc nghiệm tiếng Việt để kiểm tra bài 
 - Chỉ trả về một mảng JSON hợp lệ, không rào mã, không kèm chữ nào khác, đúng dạng:
 [{"q":"câu hỏi","o":["lựa chọn 1","lựa chọn 2","lựa chọn 3","lựa chọn 4"],"a":0,"why":"giải thích ngắn"}]`;
  try{
-  const qs=parseQuiz((await callClaude(prompt,{maxTokens:1600})).text);
+  const qs=parseQuiz((await callClaude(prompt,{maxTokens:6000})).text);
   if(!qs.length)box.innerHTML='<p class="hint ans-err">Gia sư trả về bộ câu hỏi không đọc được. Bấm Thử lại để soạn bộ mới.</p><div class="row"><button type="button" class="btn btn-sm" data-retry>Thử lại</button></div>';
   else box.innerHTML=qs.map((x,i)=>`<div class="q" data-a="${+x.a}"><p class="q-t"><b>${i+1}. ${esc(x.q)}</b></p><div class="opts">${x.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join("")}</div><p class="why" hidden>${esc(x.why||"")}</p></div>`).join("")+'<p class="score" id="score" role="status" hidden></p>';
  }catch(err){showErr(box,err)}

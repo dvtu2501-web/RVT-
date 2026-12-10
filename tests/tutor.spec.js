@@ -70,16 +70,16 @@ test("phản hồi 401: báo khóa sai", async ({page}) => {
 
 test("truyền luồng xong: bộ đếm cộng lượt, token và chi phí ước tính; hiện ở Cài đặt", async ({page}) => {
   await route(page, streamOk(sse("Level là cao độ tầng.", {inp: 100000, out: 20000})));
-  await seed(page, WITH_KEY);   // model mặc định Sonnet 5.5: 0,1 triệu x 3 + 0,02 triệu x 15 = 0,6 USD
+  await seed(page, WITH_KEY);   // model mặc định Sonnet 5.5: 0,1 triệu x 2 + 0,02 triệu x 10 = 0,4 USD
   await openTutorAndAsk(page);
   await expect(page.locator("#ansBox .ans")).toHaveText("Level là cao độ tầng.");
   await expect(page.locator("#askBtn")).toBeEnabled();
   const u = await usage(page);
   expect(u).toMatchObject({m: month(), n: 1, in: 100000, out: 20000});
-  expect(u.usd).toBeCloseTo(0.6, 5);
+  expect(u.usd).toBeCloseTo(0.4, 5);
   await page.evaluate(() => { location.hash = "#cai-dat"; });
   await expect(page.locator("#useStat")).toContainText("1 lượt hỏi");
-  await expect(page.locator("#useStat")).toContainText("0,600 USD");
+  await expect(page.locator("#useStat")).toContainText("0,400 USD");
   await expect(page.locator("#useStat")).toContainText("Chưa đặt hạn mức");
   // Đặt hạn mức rồi đặt lại bộ đếm
   await page.locator("#limitUsd").fill("2");
@@ -91,12 +91,23 @@ test("truyền luồng xong: bộ đếm cộng lượt, token và chi phí ư�
   expect(await usage(page)).toBeNull();
 });
 
+test("yêu cầu gửi effort và trần max_tokens đủ rộng cho phần suy nghĩ", async ({page}) => {
+  let body = null;
+  await route(page, r => { body = r.request().postDataJSON(); return streamOk(sse("OK.", {inp: 10, out: 5}))(r); });
+  await seed(page, WITH_KEY);
+  await openTutorAndAsk(page);
+  await expect(page.locator("#ansBox .ans")).toHaveText("OK.");
+  expect(body.output_config).toEqual({effort: "medium"});
+  expect(body.max_tokens).toBeGreaterThanOrEqual(4000);
+  expect(body.stream).toBe(true);
+});
+
 test("model Haiku tính giá riêng; bộ đếm không đi vào file tiến độ", async ({page}) => {
   await route(page, streamOk(sse("Câu trả lời ngắn.", {inp: 1000000, out: 100000})));
-  await seed(page, {"rrl-settings": {apiKey: KEY, model: "claude-haiku-5-5"}});   // 1 x 1 + 0,1 x 5 = 1,5 USD
+  await seed(page, {"rrl-settings": {apiKey: KEY, model: "claude-haiku-5-5"}});   // 1 x 0,1 + 0,1 x 0,5 = 0,15 USD
   await openTutorAndAsk(page);
   await expect(page.locator("#ansBox .ans")).toHaveText("Câu trả lời ngắn.");
-  expect((await usage(page)).usd).toBeCloseTo(1.5, 5);
+  expect((await usage(page)).usd).toBeCloseTo(0.15, 5);
   expect(await page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem("rrl-state") || "{}")))).not.toContain("usd");
 });
 
@@ -262,4 +273,31 @@ test("trắc nghiệm: JSON bị cắt cụt vẫn lấy được các câu đ�
   await expect(page.locator("#quizBox")).toContainText("không đọc được");
   await expect(page.locator("#quizBox [data-retry]")).toBeVisible();
   await expect(page.locator("#quizBtn")).toBeEnabled();
+});
+
+test("trắc nghiệm: lựa chọn rỗng không làm lệch đáp án", async ({page}) => {
+  const q = [{q: "Câu có lựa chọn rỗng", o: ["", "Sai", "Đúng", "Sai nữa"], a: 2, why: "x"}];
+  await route(page, jsonOk(JSON.stringify(q)));
+  await seed(page, WITH_KEY);
+  if (!(await page.locator("#quizBtn").isVisible())) await page.locator("#askTop, #fab").filter({visible: true}).first().click();
+  await page.locator("#quizBtn").click();
+  const opts = page.locator("#quizBox .q .opt");
+  await expect(opts).toHaveCount(3);
+  await opts.nth(1).click();   // "Đúng" sau khi bỏ lựa chọn rỗng
+  await expect(opts.nth(1)).toHaveClass(/ok/);
+  await expect(page.locator("#score")).toContainText("Đúng 1/1");
+});
+
+test("điện thoại: bấm link trong tờ gia sư sang Cài đặt, Back một lần là về trang trước, không thừa bước", async ({page}) => {
+  await page.setViewportSize({width: 390, height: 800});
+  await seed(page, {});
+  await page.evaluate(() => { location.hash = "#lo-trinh"; });
+  await expect(page).toHaveURL(/#lo-trinh$/);
+  const len0 = await page.evaluate(() => history.length);
+  await openTutorAndAsk(page);   // chưa có khóa: hiện link "Dán khóa API ở Cài đặt"
+  await page.locator("#ansBox a[href='#cai-dat']").click();
+  await expect(page).toHaveURL(/#cai-dat$/);
+  expect(await page.evaluate(() => history.length)).toBe(len0 + 1);
+  await page.goBack();
+  await expect(page).toHaveURL(/#lo-trinh$/);
 });

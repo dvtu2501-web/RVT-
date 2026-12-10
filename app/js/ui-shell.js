@@ -7,7 +7,7 @@ import {VIEWS} from "./router.js";
 const mqPinned=matchMedia("(min-width:1100px)"),mqOverlay=matchMedia("(min-width:640px)");
 export const pinned=()=>mqPinned.matches;
 const sheet=()=>!mqOverlay.matches;
-let isOpen=false,from=null,hist=false;
+let isOpen=false,from=null,hist=false,goHash=null;
 
 /* ---------- Thanh đỉnh và nav ---------- */
 export function setView(view){
@@ -83,7 +83,9 @@ export function initShell(){
  panel().addEventListener("click",e=>{
   const a=e.target instanceof Element&&e.target.closest("a[href^='#']");
   if(!a||e.defaultPrevented||!isOpen||!sheet())return;
-  hist=false;doClose(false);
+  // Đã thêm một mục lịch sử khi mở tờ: lùi lại để gỡ nó, rồi mới chuyển trang, để Back không bị thừa một bước
+  if(hist){e.preventDefault();goHash=a.getAttribute("href");history.back();return}
+  doClose(false);
  });
  $("#fab").addEventListener("click",e=>openPanel("tutor",{from:e.currentTarget}));
  $("#askTop").addEventListener("click",e=>openPanel("tutor",{from:e.currentTarget}));
@@ -95,7 +97,7 @@ export function initShell(){
   });
  });
  // Nút Back của hệ thống đóng tờ gia sư
- window.addEventListener("popstate",()=>{if(hist){hist=false;doClose(true)}});
+ window.addEventListener("popstate",()=>{if(!hist)return;hist=false;if(goHash){const h=goHash;goHash=null;doClose(false);location.hash=h}else doClose(true)});
  document.addEventListener("keydown",e=>{
   if(e.key!=="Escape"||$("dialog[open]"))return;
   if(pinned()){if(panel().contains(document.activeElement)&&panel().dataset.tab==="gloss"){e.preventDefault();closePanel()}return}

@@ -42,7 +42,7 @@ Luôn lưu trên máy (localStorage). Chuyển máy hoặc sao lưu bằng "Lưu
 Bấm đúp `chay-app.bat` (cần Python), hoặc chạy tay:
 
 ```powershell
-python -m http.server 8765 -d app
+python -m http.server 8765 --bind 127.0.0.1 -d app
 ```
 
 Mở http://localhost:8765.

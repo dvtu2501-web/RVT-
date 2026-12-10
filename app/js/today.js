@@ -49,7 +49,7 @@ export function renderToday(){
  <hr class="dim">
  <details class="fold"${d0===0?" open":""}><summary>Bài tập NP01</summary><div class="fold-body">${np}</div></details>
  <details class="fold"><summary>Đầu ra để qua tuần</summary><div class="fold-body">${out}</div></details>
- <details class="fold"${S.notes[w[1]]?" open":""}><summary>Ghi chú của bạn</summary><div class="fold-body"><label class="sr-only" for="note">Ghi chú tuần ${w[1]}</label><textarea id="note" data-wk="${w[1]}" placeholder="Lệnh hay quên, lỗi gặp phải, mẹo tự tìm ra…">${esc(S.notes[w[1]]||"")}</textarea><p class="saved" id="noteMsg"></p><p class="saved is-err" id="noteErr" role="alert"></p></div></details>
+ <details class="fold"${S.notes[w[1]]?" open":""}><summary>Ghi chú của bạn</summary><div class="fold-body"><label class="sr-only" for="note">Ghi chú tuần ${w[1]}</label><textarea id="note" maxlength="20000" data-wk="${w[1]}" placeholder="Lệnh hay quên, lỗi gặp phải, mẹo tự tìm ra…">${esc(S.notes[w[1]]||"")}</textarea><p class="saved" id="noteMsg"></p><p class="saved is-err" id="noteErr" role="alert"></p></div></details>
  <div class="wk-nav wk-foot">${weekBtn(w,-1,"foot")}${weekBtn(w,1,"foot")}</div>`;
  fillBars($("#today"));
 }

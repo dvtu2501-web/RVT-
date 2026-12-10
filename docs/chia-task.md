@@ -7,7 +7,7 @@ Cập nhật: 2026-12-09 · Bản trên mạng: https://dvtu2501-web.github.io/R
 - App tĩnh (HTML/CSS/JS, ES module, không build), khoảng 2.000 dòng. Đưa lên GitHub Pages bằng GitHub Actions (`.github/workflows/pages.yml`).
 - Không có máy chủ. Tiến độ lưu trong trình duyệt. Chuyển máy bằng file JSON. Bảng mã BEP (`app/bep-codes.json`) nằm trong `.gitignore`, nạp tay vào trình duyệt.
 - Gia sư AI gọi thẳng API Anthropic bằng khóa của người dùng, khóa chỉ lưu trên máy.
-- Đã kiểm thử bằng Edge headless trên Worker giả và bản tĩnh. **Chưa kiểm tra:** gọi API Anthropic thật, iPhone, thông báo nhắc học khi app đóng, trình đọc màn hình.
+- Đã kiểm thử bằng Playwright trên bản tĩnh, API Anthropic được giả lập. **Chưa kiểm tra:** gọi API Anthropic thật, iPhone, thông báo nhắc học khi app đóng, trình đọc màn hình.
 
 ## Quy ước
 
@@ -44,7 +44,7 @@ Lưu ý: việc 8 đụng `data.js` như việc 1, nên làm sau việc 1.
 | # | Trạng thái | Việc | Model | Effort | File chạm | Xong khi |
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | [ ] | **Tính năng học mới** (bạn chọn): ôn tập ngắt quãng, lưu kết quả trắc nghiệm, thống kê tuần, tìm kiếm bài học. Thiết kế rồi viết | Opus 5.5 | high | `app/js/*`, `app/css/*`, `app/index.html` | Tính năng chạy được và có kiểm thử |
-| 10 | [ ] | **Rà soát chéo toàn dự án** trước khi báo hoàn thành | Fable 5.2 | xhigh | Chỉ đọc | Báo cáo không còn lỗi nghiêm trọng |
+| 10 | [x] | **Rà soát chéo toàn dự án** trước khi báo hoàn thành | Fable 5.2 | xhigh | Chỉ đọc | Báo cáo không còn lỗi nghiêm trọng |
 
 Việc 10 dùng model và effort cao nhất nên tốn nhất, chỉ chạy một lần ở cuối.
 
@@ -59,4 +59,4 @@ Việc 10 dùng model và effort cao nhất nên tốn nhất, chỉ chạy mộ
 
 - Mỗi việc giao cho một agent, ghi rõ: file được sửa, file không được sửa, cách kiểm tra, báo cáo cuối gồm đã làm, đã kiểm tra thật, chưa kiểm tra.
 - Không commit và không đẩy lên GitHub nếu bạn chưa đồng ý. Đẩy mã có thay đổi trong `app/` sẽ tự deploy lên bản trên mạng.
-- Sau mỗi lần sửa `app/`, tăng `VER` trong `app/sw.js` (hiện `rrl-v9`).
+- Sau mỗi lần sửa `app/`, tăng `VER` trong `app/sw.js` (hiện `rrl-v15`).

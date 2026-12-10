@@ -9,7 +9,8 @@ export default defineConfig({
   testMatch: "**/*.spec.js",
   timeout: 30_000,
   expect: {timeout: 7_000},
-  fullyParallel: true,
+  fullyParallel: false,
+  workers: 1,   // các bài SW/PWA đổi trạng thái chung của máy chủ thử (giả lập deploy), không chạy song song
   forbidOnly: !!process.env.CI,
   retries: 0,
   workers: process.env.CI ? 2 : undefined,

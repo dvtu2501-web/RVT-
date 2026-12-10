@@ -3,7 +3,6 @@
  "short_name": "Revit Lab",
  "description": "Tự học Revit 2027 trong 28 tuần để triển khai hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ.",
  "lang": "vi",
- "id": "./",
  "start_url": "./#hom-nay",
  "scope": "./",
  "display": "standalone",
