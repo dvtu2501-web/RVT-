@@ -1,0 +1,7 @@
+# Mọi file text là LF trong repo và thư mục làm việc; chay-app.bat giữ CRLF cho cmd.exe; ảnh là nhị phân.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
+*.webp binary

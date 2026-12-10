@@ -1,8 +1,8 @@
 # Các file dưới đây không bao giờ bị commit.
 
-# Bảng mã BEP: chỉ nằm trong KV của Worker
+# Bảng mã BEP: tài liệu nội bộ, chỉ nằm trên máy (nhập bằng file trong app)
 worker/bep-codes.json
-bep-codes.json
+bep-codes*.json
 
 # Khóa, mã riêng, biến môi trường cục bộ
 .dev.vars
