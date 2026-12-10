@@ -20,3 +20,7 @@ node_modules/
 
 # Cai dat rieng cua Claude Code tren may nay
 .claude/settings.local.json
+
+# Kết quả chạy Playwright
+test-results/
+playwright-report/

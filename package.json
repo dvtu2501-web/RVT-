@@ -1,0 +1,13 @@
+{
+  "name": "revit-residence-lab-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bộ kiểm thử tự động (Playwright) cho app tĩnh trong app/",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}

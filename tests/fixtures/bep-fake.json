@@ -1,0 +1,7 @@
+{
+  "source": "BEP giả dùng cho kiểm thử",
+  "groups": [
+    ["Tường", [["WA", "Tường gạch dày 200"], ["WB", "Tường chống thấm"]], "WA-200"],
+    ["Cửa", [["DR", "Cửa đi"], ["WN", "Cửa sổ"]], "DR-01"]
+  ]
+}

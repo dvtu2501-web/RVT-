@@ -20,7 +20,8 @@ app/                  Trang tĩnh, đưa lên GitHub Pages
   sw.js               Service worker: offline, thông báo nhắc học
   404.html            Trang 404
   _headers            Header bảo mật cho nơi host đọc được file này (GitHub Pages thì dùng thẻ meta CSP trong index.html)
-.github/workflows/    pages.yml: kiểm tra rồi đưa app/ lên GitHub Pages
+.github/workflows/    pages.yml: kiểm tra, chạy kiểm thử rồi đưa app/ lên GitHub Pages
+tests/                Kiểm thử Playwright (*.spec.js), máy chủ tĩnh server.js, fixtures/ (bảng mã BEP giả)
 docs/design/          Đề xuất và đặc tả thiết kế
 chay-app.bat          Chạy app trên máy bằng một cú bấm đúp
 ```
@@ -45,3 +46,15 @@ python -m http.server 8765 -d app
 ```
 
 Mở http://localhost:8765.
+
+## Kiểm thử
+
+Bộ kiểm thử tự động dùng Playwright (Chromium), phục vụ `app/` dưới `/RVT-/` giống GitHub Pages, không gọi mạng ngoài (phông và api.anthropic.com đều bị chặn, thay bằng bản giả). Cần Node 24.
+
+```powershell
+npm ci                              # lần đầu (hoặc npm install)
+npx playwright install chromium     # lần đầu
+npm test
+```
+
+Nếu không tải được Chromium, dùng Edge có sẵn trên máy: đặt biến môi trường `PW_CHANNEL=msedge` rồi chạy `npm test`. CI luôn dùng Chromium và chạy bộ kiểm thử trước khi deploy. Khi lỗi, báo cáo HTML nằm trong artifact `playwright-report`.
