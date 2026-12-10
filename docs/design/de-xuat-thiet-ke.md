@@ -2,7 +2,7 @@
 
 Tài liệu cho chủ dự án. Chưa phải thiết kế chi tiết: chỉ nêu vấn đề hiện tại và 3 hướng để bạn chọn. Sau khi chọn mới làm màu, chữ, nút, từng trạng thái.
 
-Nội dung và tính năng giữ nguyên: lộ trình 28 tuần, từ điển, tra mã BEP, pháp lý, checklist phát hành, gia sư AI, đồng bộ, nhắc học, màn nhập mã. Vẫn là web tĩnh HTML/CSS/JS thuần, không build, không script ngoài, chỉ font Google.
+Nội dung và tính năng giữ nguyên: lộ trình 28 tuần, từ điển, tra mã BEP, pháp lý, checklist phát hành, gia sư AI, nhắc học, xuất và nhập tiến độ bằng file. Vẫn là web tĩnh HTML/CSS/JS thuần, không build, không script ngoài, chỉ font Google.
 
 ## 1. Giao diện hiện tại đang vướng ở đâu
 
@@ -16,7 +16,7 @@ Các điểm yếu (dẫn chứng từ code):
 4. **Trang tuần là một cột rất dài** (`paintWeek` trong `app.js`): việc cần làm, bài tập NP01, đầu ra, ghi chú, gia sư AI, rồi mới tới nút "Tuần trước/Tuần sau". Muốn hỏi gia sư phải cuộn xuống cuối. Làm xong một việc không có gì dẫn tới việc kế tiếp.
 5. **Tiến độ hiện ra ở 4 chỗ cùng lúc** (khung tên, thanh Tổng, 7 thẻ giai đoạn, thanh trong danh sách tuần) nhưng chỉ cần một con số "bạn đang ở đâu, còn bao nhiêu". Chiếm nhiều chỗ mà thông tin lặp lại.
 6. **Màu đỏ làm quá nhiều việc.** Cùng một màu `--red` cho điểm nhấn, thẻ đang chọn, thuật ngữ gạch chân, liên kết, nút nguy hiểm ("Xóa tiến độ") và cả tiến độ. Người học không phân biệt được "đang chọn" với "cảnh báo".
-7. **Màn nhập mã và Cài đặt nói tiếng kỹ thuật.** Màn nhập mã hỏi "Địa chỉ máy chủ (Worker)" cho người học; Cài đặt là 4 thẻ dài toàn chữ giải thích. Nút "Giao diện: Tự động" đổi vòng tròn sáng, tối, tự động bằng một nút nên khó đoán.
+7. **Cài đặt nói tiếng kỹ thuật.** Phần gia sư AI hỏi khóa API, và Cài đặt là 4 thẻ dài toàn chữ giải thích. Nút "Giao diện: Tự động" đổi vòng tròn sáng, tối, tự động bằng một nút nên khó đoán.
 8. **Hình thức "tờ bản vẽ" có nét riêng nhưng tốn chỗ.** Lưới mờ, khung tên, bóng cứng 4–6px là ý hay, nhưng đang là phần trang trí chiếm nhiều diện tích hơn phần học.
 
 ## 2. Ba hướng thiết kế
@@ -68,7 +68,7 @@ Máy tính (cột trái cố định, bài học ở giữa):
 
 - "Lộ trình": 28 tuần gom theo 6 giai đoạn, mỗi giai đoạn gập mở được.
 - "Tra cứu": một ô tìm gộp Từ điển, Mã BEP, Pháp lý (đổi nhóm bằng chip), thay cho 3 thẻ riêng.
-- "Thêm": Phát hành, Cài đặt, đồng bộ, nhắc học.
+- "Thêm": Phát hành, Cài đặt, nhắc học.
 - Gia sư AI: nút nổi, mở khung hỏi phía trên bài học, không cần cuộn xuống cuối.
 
 **Được:** mở lên là thấy việc, ít chạm nhất cho thao tác hay làm nhất. Quen thuộc với ai đã dùng app học ngoại ngữ hay app thể dục. Điện thoại dùng một tay được. Phần "tờ bản vẽ" thu về một con số tiến độ và một nhãn P01/C01 nhỏ.
@@ -165,5 +165,5 @@ Không chọn C làm hướng chính vì nó giữ nguyên bước thừa trư�
 - Chưa có số liệu người học thật dùng tính năng nào nhiều nhất. "Tích việc, đọc việc, hỏi AI, tra" là suy luận từ cấu trúc app; nên hỏi người học hoặc quan sát vài buổi trước khi chốt.
 - Chưa biết người học đặt app cạnh Revit trên cùng máy hay học trên điện thoại riêng. Điều này quyết định hướng B có đáng làm không.
 - Chưa thử iOS: thanh dưới cùng với vùng an toàn và thanh địa chỉ Safari, PWA cài lên màn hình chính, cần thử riêng.
-- Gia sư AI, đồng bộ, thông báo nhắc học phụ thuộc Worker đã deploy; chưa kiểm tra chúng chạy đúng, chỉ đọc code.
+- Gia sư AI (gọi thẳng api.anthropic.com bằng khóa API của người học) và thông báo nhắc học chưa kiểm tra chạy đúng trên trình duyệt thật; chỉ đọc code.
 - Độ tương phản màu (chuẩn WCAG AA) chưa đo, sẽ làm ở bước design system.

@@ -2,7 +2,7 @@
 
 Chốt theo lựa chọn của chủ dự án: hướng A "Hôm nay", mượn cột phải gia sư/thuật ngữ của B trên máy tính, màn Lộ trình dạng bản đồ như C. Cách dùng thật: máy tính, app đặt cạnh cửa sổ Revit, thường rộng 800-960px. Điện thoại là phụ nhưng phải dùng tốt.
 
-Đính chính so với đề xuất: lộ trình có **7 giai đoạn** (0-6, `STAGES` trong `data.js`), không phải 6; 28 tuần (0-27), 93 việc, 14 mục phát hành, 65 thuật ngữ, 9 nhóm thuật ngữ, 6 dòng bảng pháp lý, 4 ý nhanh, 9 nguồn N1-N9.
+Đính chính so với đề xuất: lộ trình có **7 giai đoạn** (0-6, `STAGES` trong `data.js`), không phải 6; 28 tuần (0-27), 93 việc, 14 mục phát hành, 65 thuật ngữ, 9 nhóm thuật ngữ, 6 dòng bảng pháp lý, 4 ý nhanh, 11 nguồn N1-N11.
 
 ## 1. Mục tiêu và những gì không đổi
 
@@ -10,9 +10,9 @@ Chốt theo lựa chọn của chủ dự án: hướng A "Hôm nay", mượn c�
 
 **Không đổi:**
 - Nội dung `data.js`, `gloss.js` (chữ, thứ tự, số lượng). Không sửa từ điển hay lộ trình.
-- Tính năng: tích việc, ghi chú theo tuần, hỏi gia sư và bộ câu hỏi kiểm tra, tra mã BEP (tải từ Worker sau khi nhập mã), pháp lý, checklist 14 mục P01 sang C01, đồng bộ qua Worker, nhắc học, xuất/nhập .json, màn nhập mã.
+- Tính năng: tích việc, ghi chú theo tuần, hỏi gia sư (bằng khóa API của người dùng) và bộ câu hỏi kiểm tra, tra mã BEP (nạp file .json trên máy), pháp lý, checklist 14 mục P01 sang C01, nhắc học, xuất/nhập tiến độ .json. Không có máy chủ, không có đồng bộ, không có màn nhập mã.
 - Dữ liệu lưu: `localStorage` khóa `rrl-state`, `rrl-settings`, `rrl-bep`; cấu trúc `S` (`done`, `rel`, `notes`, `days`, `cur`, `t`). Người đã học không mất tiến độ.
-- Ràng buộc kỹ thuật: HTML/CSS/JS thuần, không bước build, không thư viện ngoài. CSP trong `_headers`: `script-src 'self'` (cấm script nội tuyến và `eval`), `style-src 'self' 'unsafe-inline' fonts.googleapis.com`, `font-src fonts.gstatic.com`, `img-src 'self' data:`, `connect-src 'self' https://*.workers.dev`. Biểu tượng dùng SVG nội tuyến trong `index.html` (sprite `<symbol>` + `<use href="#i-...">`) hoặc tệp `.svg` cùng nguồn; không icon font, không ảnh từ CDN.
+- Ràng buộc kỹ thuật: HTML/CSS/JS thuần, không bước build, không thư viện ngoài. CSP là thẻ meta trong `index.html` (GitHub Pages không đọc `_headers`): `script-src 'self'` (cấm script nội tuyến và `eval`), `style-src 'self' https://fonts.googleapis.com`, `font-src https://fonts.gstatic.com`, `img-src 'self'`, `connect-src 'self' https://api.anthropic.com`. Biểu tượng dùng SVG nội tuyến trong `index.html` (sprite `<symbol>` + `<use href="#i-...">`) hoặc tệp `.svg` cùng nguồn; không icon font, không ảnh từ CDN.
 - Offline: mở lại được khi mất mạng, tiến độ ghi trên máy. Mọi tệp mới phải có trong `SHELL` của `sw.js` và phải tăng `VER` (xem mục 6).
 - Phông giữ IBM Plex Sans + Plex Sans Condensed (đã tải từ Google Fonts, đã được cache). Không thêm họ phông khác.
 - Đường dẫn cũ vẫn mở được (mục 2).
@@ -120,7 +120,7 @@ Màu: đưa vào `tokens.css`. Đổi tên cho đúng vai trò; bảng ánh xạ
  --brand:#c8321f;                                 /* CHỈ logo, tem P01/C01, vạch đầu trang */
  --accent:#1f4e8c; --on-accent:#ffffff; --accent-bg:#e8eef7;  /* chọn, nút chính, liên kết, tiến độ */
  --ok:#1f7a45; --ok-bg:#e6f4ec;                   /* việc đã xong, đủ checklist */
- --warn:#8a5a00; --warn-bg:#fdf1d6;               /* offline, chờ đồng bộ, chú ý pháp lý */
+ --warn:#8a5a00; --warn-bg:#fdf1d6;               /* offline, chú ý pháp lý */
  --danger:#a8200d; --danger-bg:#fbe9e5;           /* lỗi, xóa */
  --focus:#1f4e8c; --shadow-1:0 1px 2px rgba(20,20,20,.08); --shadow-2:0 8px 24px rgba(20,20,20,.18);
  color-scheme:light}
@@ -134,9 +134,8 @@ Màu: đưa vào `tokens.css`. Đổi tên cho đúng vai trò; bảng ánh xạ
 ```
 
 **Vai trò và lý do (tách đỏ):**
-- **Đỏ `--brand` giữ làm nhận diện** nhưng thu về 3 chỗ: logo, tem "P01/C01" (con dấu bản vẽ), vạch 3px trên đỉnh thanh nav/topbar. Màn nhập mã vẫn nền đỏ đậm `#7d0a0c` với họa tiết vạch như hiện nay (chữ `#f4ece6`, tỉ lệ khoảng 9:1) vì đó là khoảnh khắc "mở cuốn hồ sơ", nơi nhãn hiệu có lý do để chiếm cả màn.
-- **Xanh bản vẽ `--accent`** (màu mực xanh của bản in) cho mọi thứ tương tác: mục đang chọn, nút chính, liên kết, tiến độ, thuật ngữ gạch chấm, viền focus. Hợp tinh thần tờ bản vẽ, khác hẳn đỏ nên người học không nhầm "đang chọn" với "báo lỗi".
-- Xanh lá `--ok` chỉ cho "đã xong" (dấu tích, ô tuần đã đủ). Vàng nâu `--warn` cho "cần chú ý nhưng không hỏng" (offline, chờ đồng bộ). `--danger` chỉ cho lỗi và hành động xóa; luôn kèm biểu tượng và chữ, không chỉ màu.
+- **Đỏ `--brand` giữ làm nhận diện** nhưng thu về 3 chỗ: logo, tem "P01/C01" (con dấu bản vẽ), vạch 3px trên đỉnh thanh nav/topbar.- **Xanh bản vẽ `--accent`** (màu mực xanh của bản in) cho mọi thứ tương tác: mục đang chọn, nút chính, liên kết, tiến độ, thuật ngữ gạch chấm, viền focus. Hợp tinh thần tờ bản vẽ, khác hẳn đỏ nên người học không nhầm "đang chọn" với "báo lỗi".
+- Xanh lá `--ok` chỉ cho "đã xong" (dấu tích, ô tuần đã đủ). Vàng nâu `--warn` cho "cần chú ý nhưng không hỏng" (offline, chú ý pháp lý). `--danger` chỉ cho lỗi và hành động xóa; luôn kèm biểu tượng và chữ, không chỉ màu.
 - `--border` (1.4:1) chỉ để chia vùng, không dùng cho viền ô nhập/checkbox. Thành phần cần nhận ra dùng `--border-strong` (3.4-3.5:1, đạt WCAG 1.4.11).
 
 **Chữ** (Plex Sans thân bài; Plex Sans Condensed 700 cho tiêu đề, số, mã, nhãn kiểu "ghi chú bản vẽ"):
@@ -159,13 +158,13 @@ Không dùng cỡ lớn hơn 28px (hiện đến 52px). Tiêu đề không cần
 **Điểm ngắt:** 640, 1100, 1360 (mục 2). Chiều rộng nội dung: `--measure:720px` cho dòng đọc.
 **Chuyển động:** 150-200ms (trượt ngăn, đổi màu); giữ `prefers-reduced-motion` đã có, và tờ kéo/ngăn đè khi reduced-motion thì hiện tức thì.
 
-**Nét bản vẽ giữ lại (nhẹ):** tem P01/C01 viền 2px `--brand` xoay -2 độ trong topbar; đường dẫn kích thước (đường 1px có hai gạch chéo hai đầu, vẽ bằng `::before/::after`) làm vạch chia giữa các khối trong bài; số tuần và mã (WA_, FA_, N1...) dùng Plex Sans Condensed; lưới nền mờ chỉ ở nền màn nhập mã. Bỏ: khung tên 5 ô và lưới ở đầu mọi trang, bóng cứng, chữ 52px.
+**Nét bản vẽ giữ lại (nhẹ):** tem P01/C01 viền 2px `--brand` xoay -2 độ trong topbar; đường dẫn kích thước (đường 1px có hai gạch chéo hai đầu, vẽ bằng `::before/::after`) làm vạch chia giữa các khối trong bài; số tuần và mã (WA_, FA_, N1...) dùng Plex Sans Condensed. Bỏ: khung tên 5 ô và lưới ở đầu mọi trang, bóng cứng, chữ 52px.
 
 **Ánh xạ từ biến cũ:** `--paper`->`--surface`, `--ink`->`--text`, `--mute`->`--text-2`, `--line`->`--border`, `--grid`->`--surface-2`, `--ok`/`--okbg`->`--ok`/`--ok-bg`. `--red` tách theo ngữ cảnh: tem/logo -> `--brand`; chọn, liên kết, `.term`, `.code`, `.nref`, tiến độ -> `--accent`; "Xóa tiến độ" -> `--danger`. `--redbg` dùng để làm nổi dòng nguồn N* và ô thuật ngữ `.flash` -> đổi thành `--accent-bg`. Mã BEP `.code` hiện màu đỏ: đổi thành `--accent` (đỏ dễ bị đọc là lỗi).
 
 ## 4. Từng màn
 
-Khung chung (mọi màn): topbar gồm tên màn (h1 trên các màn không phải Hôm nay), chip mạng, chip tiến độ "62%". Chip mạng giữ nguyên chữ trạng thái đang có, kèm chấm hình (tròn đặc/rỗng/tam giác) để không chỉ dựa màu: "Đã lưu trên máy", "Đã đồng bộ", "Chờ đồng bộ" (warn), "Đang đồng bộ…", "Chưa đồng bộ được" (danger), "Không có mạng, tiến độ vẫn lưu trên máy" (warn; thay chữ "Offline · đã lưu trên máy"). Chip là vùng `role="status"`. Nút giao diện sáng/tối và nút cài app rời khỏi topbar (sang Cài đặt); nút cài app hiện thêm một thẻ thông báo đóng được ở đầu Hôm nay khi trình duyệt cho phép cài.
+Khung chung (mọi màn): topbar gồm tên màn (h1 trên các màn không phải Hôm nay), chip mạng, chip tiến độ "62%". Chip mạng chỉ hiện khi mất mạng: "Không có mạng, tiến độ vẫn lưu trên máy" (warn, kèm chấm tam giác để không chỉ dựa màu; màn hẹp rút còn "Không có mạng"). Có mạng thì ẩn chip, vì tiến độ luôn lưu trên máy. Chip là vùng `role="status"`. Nút giao diện sáng/tối và nút cài app rời khỏi topbar (sang Cài đặt); nút cài app hiện thêm một thẻ thông báo đóng được ở đầu Hôm nay khi trình duyệt cho phép cài.
 
 ### 4.1 Hôm nay (`#hom-nay`)
 Nội dung, từ trên xuống:
@@ -176,7 +175,7 @@ Nội dung, từ trên xuống:
 5. Khi đủ việc: thẻ `--ok-bg` "Xong tuần 5. Kiểm tra mục Đầu ra rồi sang tuần 6." + nút chính "Sang tuần 6" (đặt `S.cur`); toast cũ vẫn giữ.
 6. Chân bài: "‹ Tuần 4" / "Tuần 6 ›" lặp lại (để khỏi cuộn lên).
 
-Trạng thái: **trống** không có (luôn có tuần). **Đang tải** không có (dữ liệu cục bộ). **Lỗi lưu** (localStorage đầy/bị chặn): thẻ `--danger-bg` "Không lưu được vào máy này. Hãy xuất file sao lưu ở Cài đặt." **Offline**: không ảnh hưởng, chỉ chip. Sau khi đồng bộ làm đổi dữ liệu đang xem: giữ rule cũ, không vẽ lại khi đang gõ ghi chú.
+Trạng thái: **trống** không có (luôn có tuần). **Đang tải** không có (dữ liệu cục bộ). **Lỗi lưu** (localStorage đầy/bị chặn): thẻ `--danger-bg` "Không lưu được vào máy này. Hãy xuất file sao lưu ở Cài đặt." **Offline**: không ảnh hưởng, chỉ chip. Không vẽ lại khi đang gõ ghi chú.
 Gia sư không còn nằm cuối trang: nút "Hỏi gia sư" ở topbar (< 1100) / cột phải (>= 1100) / nút nổi (< 640). Gia sư có ngữ cảnh tuần hiện tại (`ctx()` giữ nguyên).
 
 ### 4.2 Lộ trình (`#lo-trinh`, dạng bản đồ)
@@ -190,8 +189,8 @@ Gia sư không còn nằm cuối trang: nút "Hỏi gia sư" ở topbar (< 1100)
 ### 4.3 Tra cứu (`#tra-cuu/...`)
 Một ô tìm kiếm cao 48px đầu màn ("Tìm thuật ngữ, mã BEP, điều luật", `Ctrl+K` nhảy vào đây) và nhóm nút phân đoạn "Thuật ngữ (65) | Mã BEP | Pháp lý" (`role="tablist"`, mỗi tab giữ ô tìm riêng và vị trí cuộn riêng).
 - **Thuật ngữ:** đếm "12 / 65 thuật ngữ". Lọc nhóm (9 nhóm): chip cuộn ngang >= 640px, ô chọn `<select>` ở < 640 (chip cuộn ngang bị giấu là lỗi cũ). Mỗi mục: thuật ngữ (đậm), tên Việt, giải thích; có nút "Hỏi gia sư về mục này" (mở panel gia sư, điền sẵn câu hỏi, không tự gửi). Trống: "Chưa có thuật ngữ “abc”. Thử bỏ dấu, hoặc hỏi gia sư." (tìm không dấu đã có sẵn).
-- **Mã BEP:** `BEP` null và chưa kết nối: thẻ `--surface-2` "Bảng mã BEP chỉ tải được khi app đã kết nối với máy chủ riêng của bạn. [Mở Cài đặt]". Đang tải: 6 dòng khung xương nhấp nháy nhẹ (`aria-busy`). Offline và chưa có bản đã lưu: "Không có mạng. Kết nối mạng một lần để tải bảng mã; sau đó dùng được khi offline." Offline nhưng đã có bản lưu `rrl-bep`: dùng bình thường, kèm "Bản đã lưu trên máy". Lỗi tải (401/mạng/máy chủ): thông báo `--danger-bg` nói rõ nguyên nhân bằng tiếng thường ("Mã riêng không đúng", "Máy chủ không trả lời") + nút "Thử lại". Mã (`.code`) dùng `--accent`, chữ Condensed.
-- **Pháp lý:** thứ tự: 4 thẻ "ý nhanh" (`FACTS`), bảng 6 giai đoạn (`LAW`), danh sách nguồn N1-N9 gập trong `<details>` "Nguồn đã đọc". < 640px bảng `LAW` thành thẻ xếp dọc (mỗi dòng bảng một thẻ, 4 nhãn "Nội dung / Bắt buộc? / Căn cứ"), tránh cuộn ngang. Chip N1-N9 trong bài mở đúng nguồn, dòng nguồn được tô `--accent-bg` 2,5 giây (hiện dùng `--redbg`). Dòng "Còn mâu thuẫn giữa các nguồn" giữ nguyên chữ; thêm biểu tượng cảnh báo `--warn` cạnh các mục có chữ "mâu thuẫn" hoặc "cần kiểm tra" (chỉ kiểu hiển thị, không đổi nội dung).
+- **Mã BEP:** chưa nạp (`rrl-bep` trống): thẻ `--surface-2` "Chưa có bảng mã BEP trên máy này. Nạp file .json ở Cài đặt. [Mở Cài đặt]". Đã nạp: dùng bình thường, kèm "Lưu trên máy này". Nạp lỗi (quá 64 KB, sai định dạng): thông báo `--danger-bg` nói rõ nguyên nhân bằng tiếng thường + nút "Thử lại". Bảng mã là tài liệu nội bộ, không nằm trong repo hay trên site. Mã (`.code`) dùng `--accent`, chữ Condensed.
+- **Pháp lý:** thứ tự: 4 thẻ "ý nhanh" (`FACTS`), bảng 6 giai đoạn (`LAW`), danh sách nguồn N1-N11 gập trong `<details>` "Nguồn đã đọc". < 640px bảng `LAW` thành thẻ xếp dọc (mỗi dòng bảng một thẻ, 4 nhãn "Nội dung / Bắt buộc? / Căn cứ"), tránh cuộn ngang. Chip N1-N11 trong bài mở đúng nguồn, dòng nguồn được tô `--accent-bg` 2,5 giây (hiện dùng `--redbg`). Dòng "Còn mâu thuẫn giữa các nguồn" giữ nguyên chữ; thêm biểu tượng cảnh báo `--warn` cạnh các mục có chữ "mâu thuẫn" hoặc "cần kiểm tra" (chỉ kiểu hiển thị, không đổi nội dung).
 
 ### 4.4 Phát hành (`#phat-hanh`)
 Tiêu đề "Kiểm tra trước khi phát hành". Đầu màn: tem lớn **P01** (nháp) / **C01** (phát hành) viền `--brand`, câu "Hồ sơ NP01 đang ở bản nháp P01. Đủ 14 mục sẽ đổi sang bản phát hành C01", thanh "9 / 14". Danh sách 14 mục một cột (hiện 2 cột): từng dòng như dòng việc, >= 44px. Đủ 14: thẻ `--ok-bg` "Đủ 14 mục: hồ sơ NP01 đổi sang bản C01". Cuối trang, tách biệt: nút chữ `--danger` "Bỏ tích cả 14 mục" mở hộp thoại xác nhận trong app (`<dialog>`) "Bản hồ sơ sẽ về P01." với hai nút "Bỏ tích" / "Giữ nguyên" (thay `confirm()`; tiêu điểm vào nút "Giữ nguyên"). Không có trạng thái tải/lỗi; offline không khác.
@@ -200,12 +199,9 @@ Tiêu đề "Kiểm tra trước khi phát hành". Đầu màn: tem lớn **P01*
 Một cột (tối đa 640), các nhóm xếp theo mức người học hay dùng, mỗi nhóm có h2 và không còn đoạn giải thích dài (gợi ý <= 2 câu, chi tiết kỹ thuật gập vào `<details>` "Chi tiết"):
 1. **Giao diện:** 3 nút phân đoạn "Tự động | Sáng | Tối" (thay nút vòng tròn). "Cài app vào máy" nếu cài được.
 2. **Nhắc học:** "Giờ nhắc" + công tắc "Nhắc tôi học mỗi ngày" (gộp "Bật nhắc/Tắt" thành một công tắc `role="switch"`), liên kết "Tải lịch nhắc (.ics)". Trạng thái chữ hiện có (`paintRem`) giữ nguyên, nhưng "đã chặn thông báo" hướng dẫn một câu: "Trình duyệt đang chặn thông báo. Bật lại ở biểu tượng ổ khóa cạnh địa chỉ trang."
-3. **Đồng bộ và sao lưu:** "Đồng bộ ngay" + dòng "Đồng bộ lần cuối: ..."; "Lưu tiến độ ra file" / "Nạp tiến độ từ file".
-4. **Kết nối máy chủ (nâng cao, gập, mặc định đóng khi đã kết nối; mở khi chưa):** "Địa chỉ máy chủ" (bỏ chữ "Worker"; gợi ý "Dạng https://...workers.dev, do người cài đặt app đưa cho bạn"), "Mã riêng", "Chế độ gia sư" với 3 lựa chọn "Cân bằng (khuyên dùng)", "Kỹ nhất, chậm hơn", "Nhanh, rẻ hơn" (giá trị `value` giữ nguyên tên mô hình, tên mô hình in nhỏ phía sau; lựa chọn Opus ghi "cần bật ALLOW_OPUS trong Worker" chuyển vào dòng "Chi tiết"). Nút "Lưu và thử kết nối" (đang thử: nút `disabled` "Đang thử…"; ok: "Kết nối thành công" `--ok`; lỗi: lý do bằng tiếng thường). Nút "Xóa mã khỏi máy này" đổi thành "Ngắt kết nối máy này".
+3. **Sao lưu và chuyển máy:** "Lưu tiến độ ra file" / "Nạp tiến độ từ file" (file tối đa 5 MB); "Nạp bảng mã BEP từ file" (tối đa 64 KB).
+4. **Gia sư AI (nâng cao, gập, mặc định đóng khi đã có khóa):** ô "Khóa API Claude" (chỉ lưu trên máy này, chỉ gửi tới Anthropic khi người dùng hỏi), nút "Lưu khóa" và "Xóa khóa"; "Chế độ gia sư" với 3 lựa chọn "Cân bằng (khuyên dùng)" (claude-sonnet-5-5), "Kỹ nhất, chậm hơn" (claude-opus-5-5), "Nhanh, rẻ hơn" (claude-haiku-5-5); tên mô hình in nhỏ phía sau.
 5. **Vùng nguy hiểm** (viền `--danger`): "Xóa hết tiến độ trên máy này" mở `<dialog>` nói rõ "Nên lưu ra file trước" kèm nút "Lưu ra file trước" và "Xóa hết".
-
-### 4.6 Màn nhập mã (`#gate`)
-Giữ nền đỏ đậm và logo chữ. Chữ: tiêu đề "Nhập mã để mở app"; mô tả "Mã gồm 48 ký tự, lấy từ người cài đặt app cho bạn (hoặc từ trình quản lý mật khẩu của bạn). Mỗi máy chỉ cần nhập một lần."; trường "Mã riêng" kèm nút "Hiện mã"; nếu `config.js` đã có địa chỉ máy chủ thì không hiện trường địa chỉ (đã có logic `gateApiWrap`), còn không thì đặt trong `<details>` "Địa chỉ máy chủ (chỉ nhập nếu được yêu cầu)". Nút "Mở app" cao 48px. Trạng thái: đang kiểm tra (nút "Đang kiểm tra…" `disabled`, `aria-busy`); mã sai "Mã chưa đúng. Kiểm tra lại: mã phân biệt chữ hoa thường và không có khoảng trắng."; mất mạng "Không có mạng. Lần nhập mã đầu tiên cần mạng để xác nhận."; máy chủ không trả lời "Không kết nối được tới máy chủ. Thử lại sau ít phút, hoặc báo người cài đặt." Thông báo lỗi `role="alert"`, đặt tiêu điểm vào ô mã. Giữ gợi ý "Mới biết AutoCAD..." và liên kết "Bỏ qua, tới bài học" (nút `skip`) hiện đang có.
 
 ## 5. Tương tác và truy cập (WCAG 2.2 AA)
 
@@ -246,21 +242,21 @@ Phát hiện từ giá trị hiện tại: `--ok:#1f8a4c` trên trắng chỉ ~4
 ## 6. Cách tách file và danh sách việc
 
 ### Tách file (vẫn không build)
-CSS tách theo lớp, nạp tuần tự bằng `<link>` (HTTP/2 của Cloudflare Pages xử lý tốt, và từng tệp đều được cache offline):
+CSS tách theo lớp, nạp tuần tự bằng `<link>` (GitHub Pages dùng HTTP/2, và từng tệp đều được cache offline):
 `css/tokens.css` (biến sáng/tối), `css/base.css` (reset, chữ, focus, a11y), `css/layout.css` (nav, topbar, panel, breakpoint), `css/components.css` (nút, ô nhập, thẻ, chip, hộp thoại, khung xương), `css/screens.css` (riêng từng màn; có thể tách `today.css`, `map.css`...).
 
-JS tách bằng ES module (`<script type="module" src="js/main.js">`, hợp `script-src 'self'`, không cần build; `data.js`, `gloss.js`, `config.js` vẫn là script thường nạp trước và đặt `window.RRL_*` như hiện nay): `js/state.js` (S, SET, persist, merge, `setVal`, tính tiến độ), `js/sync.js` (api, sync, chip mạng), `js/router.js` (hash, tương thích cũ), `js/ui-shell.js` (nav, topbar, panel, tờ kéo, focus), `js/today.js`, `js/map.js`, `js/lookup.js`, `js/release.js`, `js/settings.js`, `js/gate.js`, `js/tutor.js` (hỏi, quiz, thuật ngữ trong panel), `js/reminder.js`, `js/main.js`. Mỗi tệp dưới ~300 dòng, tách phần "tính toán" khỏi phần "vẽ HTML" để dễ thử. Đường dẫn thư mục con cần có trong `SHELL`. Nếu frontend-ui muốn tránh module (ví dụ trình duyệt cũ), dùng IIFE gắn `window.RRL` theo thứ tự `<script defer>`; cả hai đều hợp lệ, chỉ cần nhất quán.
+JS tách bằng ES module (`<script type="module" src="js/main.js">`, hợp `script-src 'self'`, không cần build; `data.js`, `gloss.js` vẫn là script thường nạp trước và đặt `window.RRL_*` như hiện nay): `js/state.js` (S, SET, persist, merge, `setVal`, tính tiến độ), `js/net.js` (chip mạng), `js/router.js` (hash, tương thích cũ), `js/ui-shell.js` (nav, topbar, panel, tờ kéo, focus), `js/today.js`, `js/map.js`, `js/lookup.js`, `js/bep.js`, `js/law.js`, `js/release.js`, `js/settings.js`, `js/tutor.js` (hỏi, quiz, thuật ngữ trong panel), `js/reminder.js`, `js/main.js`. Mỗi tệp dưới ~300 dòng, tách phần "tính toán" khỏi phần "vẽ HTML" để dễ thử. Đường dẫn thư mục con cần có trong `SHELL`. Nếu frontend-ui muốn tránh module (ví dụ trình duyệt cũ), dùng IIFE gắn `window.RRL` theo thứ tự `<script defer>`; cả hai đều hợp lệ, chỉ cần nhất quán.
 
-**Bắt buộc khi thêm tệp:** sửa `SHELL` trong `sw.js` (nếu thiếu một tệp thì `cache.addAll` thất bại và app không cài được offline) và tăng `VER` (hiện `rrl-v6`); `_headers` giữ nguyên (không cần dòng mới). Không đưa `style` hoặc `script` nội tuyến mới vào HTML (script bị CSP chặn; style nội tuyến được phép nhưng nên tránh, dùng class). Trước khi tăng `VER` cần nhớ `sw.js` có `Cache-Control: no-cache` nên cập nhật sẽ đến người dùng ở lần mở sau.
+**Bắt buộc khi thêm tệp:** sửa `SHELL` trong `sw.js` (nếu thiếu một tệp thì `cache.addAll` thất bại và app không cài được offline) và tăng `VER` (hiện `rrl-v11`); CSP (thẻ meta trong `index.html`) giữ nguyên nếu không thêm nguồn mới. Không đưa `style` hoặc `script` nội tuyến vào HTML (CSP chặn cả hai; dùng class và tệp riêng). Trước khi tăng `VER` cần nhớ `sw.js` có `Cache-Control: no-cache` nên cập nhật sẽ đến người dùng ở lần mở sau.
 
 ### Danh sách việc theo thứ tự
-1. **qa-tester (song song, trước khi sửa):** chụp ảnh/ghi hành vi hiện tại ở 360, 900, 1300 (sáng, tối); lập bảng kiểm hồi quy từ mục 1 (dữ liệu, đồng bộ, nhắc học, export/import, offline, CSP không báo lỗi console).
+1. **qa-tester (song song, trước khi sửa):** chụp ảnh/ghi hành vi hiện tại ở 360, 900, 1300 (sáng, tối); lập bảng kiểm hồi quy từ mục 1 (dữ liệu, nhắc học, export/import, offline, CSP không báo lỗi console).
 2. **frontend-ui:** `tokens.css` + `base.css` (biến mục 3, focus, kiểu chữ) và đổi tên biến trong `style.css` hiện có; đổi màu theo ánh xạ. Kết quả nhìn được ngay mà chưa đổi bố cục.
 3. **frontend-ui:** khung app mới: `index.html` bỏ "tờ bản vẽ" đầu trang, thêm nav (thanh dưới / thanh trái), topbar, router mới có tương thích hash cũ; `sw.js` cập nhật (`SHELL`, `VER`, URL thông báo `./#hom-nay`).
 4. **frontend-ui:** màn Hôm nay (4.1) trên dữ liệu có sẵn (`paintWeek` tách thành `today.js`), gồm "Việc tiếp theo" và thẻ "Xong tuần".
 5. **frontend-ui:** panel Gia sư + Thuật ngữ (ngăn đè, cột ghim, tờ kéo), thay `#pop` và khung gia sư cuối trang; xử lý focus, `history`, bàn phím ảo.
 6. **frontend-ui:** màn Lộ trình bản đồ (4.2).
 7. **frontend-ui:** Tra cứu gộp 3 phần (4.3) với các trạng thái BEP.
-8. **frontend-ui:** Phát hành (4.4), Cài đặt (4.5), màn nhập mã (4.6), hộp thoại thay `confirm()`.
-9. **qa-tester (sau mỗi bước 3-8, rồi tổng thể):** ma trận khung 360x740, 390x844, 640, 900x700, 960, 1100, 1300x800, 1920; sáng/tối; chỉ bàn phím; trình đọc màn hình (NVDA + Chrome, VoiceOver iOS một vòng); zoom 200% và 400%; offline thật (tắt mạng, tải lại, mở app đã cài); đo lại bảng tương phản; thiết bị thật: Chrome Android, Safari iOS (PWA đã thêm vào màn hình chính: thanh dưới + vùng an toàn + bàn phím ảo); thử với/không có Worker (trạng thái chưa kết nối, mã sai, Worker lỗi). Ghi các điểm lệch để frontend-ui sửa.
+8. **frontend-ui:** Phát hành (4.4), Cài đặt (4.5), hộp thoại thay `confirm()`.
+9. **qa-tester (sau mỗi bước 3-8, rồi tổng thể):** ma trận khung 360x740, 390x844, 640, 900x700, 960, 1100, 1300x800, 1920; sáng/tối; chỉ bàn phím; trình đọc màn hình (NVDA + Chrome, VoiceOver iOS một vòng); zoom 200% và 400%; offline thật (tắt mạng, tải lại, mở app đã cài); đo lại bảng tương phản; thiết bị thật: Chrome Android, Safari iOS (PWA đã thêm vào màn hình chính: thanh dưới + vùng an toàn + bàn phím ảo); thử có/không có khóa API (khóa sai, api.anthropic.com lỗi, offline). Ghi các điểm lệch để frontend-ui sửa.
 10. **Cuối:** tăng `VER` lần cuối, kiểm tra cập nhật SW trên máy đã cài bản cũ (không mất `rrl-state`).

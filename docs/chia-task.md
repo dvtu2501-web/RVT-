@@ -25,7 +25,7 @@ Cập nhật: 2026-12-09 · Bản trên mạng: https://dvtu2501-web.github.io/R
 | 2 | [x] | **Rà soát bảo mật**: khóa API lưu trong trình duyệt, gọi API trực tiếp, CSP, XSS, rủi ro chuỗi cung ứng của workflow (ghim phiên bản actions) | Opus 5.5 | high | `app/js/*`, `app/index.html`, `app/_headers`, `.github/` | Báo cáo lỗi kèm cách sửa; các lỗi chắc chắn đã sửa |
 | 3 | [x] | **Đưa bộ kiểm thử vào repo** (`tests/`, Playwright) và chạy trong GitHub Actions trước khi deploy. Hiện bộ QA chỉ nằm trong thư mục tạm | Sonnet 5.5 | medium | `tests/` (mới), `.github/workflows/` | Actions đỏ khi app hỏng, xanh khi ổn |
 | 4 | [x] | **Dọn cấu hình**: `.gitattributes` (hết cảnh báo CRLF, cố định LF cho `app/404.html` để mã băm CSP khớp), rà `.gitignore`. Actions đã được nâng và ghim SHA ở việc 2 | Haiku 5.5 | medium | `.gitattributes`, `.github/workflows/`, `.gitignore` | Workflow xanh, không còn cảnh báo |
-| 5 | [~] | **Cập nhật `docs/design/`**: vẫn nói về Worker, mã riêng, đồng bộ | Haiku 5.5 | low | `docs/design/*` | Tài liệu khớp bản hiện tại |
+| 5 | [x] | **Cập nhật `docs/design/`**: vẫn nói về Worker, mã riêng, đồng bộ | Haiku 5.5 | low | `docs/design/*` | Tài liệu khớp bản hiện tại |
 
 Lưu ý: việc 2 và việc 3, 4 cùng đụng `.github/`. Làm 4 trước, hoặc cho việc 2 chỉ ghi đề xuất cho workflow rồi để việc 4 áp dụng.
 
