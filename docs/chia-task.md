@@ -34,8 +34,8 @@ Lưu ý: việc 2 và việc 3, 4 cùng đụng `.github/`. Làm 4 trước, ho�
 | # | Trạng thái | Việc | Model | Effort | File chạm | Xong khi |
 | --- | --- | --- | --- | --- | --- | --- |
 | 6 | [x] | **Gia sư AI**: chất lượng câu trả lời và trắc nghiệm, đếm lượt dùng cục bộ để tránh tốn tiền, xử lý lỗi mạng. Thử API thật do bạn chạy bằng khóa của bạn | Sonnet 5.5 | high | `app/js/tutor.js`, `app/js/settings.js` | Kịch bản thử đạt, có giới hạn chi phí |
-| 7 | [~] | **Chạy thử PWA trên Pages thật**: offline sau lần mở đầu, nâng cấp service worker, `404.html` sai đường dẫn ở trang sâu, ảnh chụp cho manifest | Sonnet 5.5 | medium | `app/sw.js`, `app/404.html`, `app/manifest.json` | Mở offline được trên bản thật |
-| 8 | [ ] | **Chính tả và văn phong** tiếng Việt cho `data.js`, `gloss.js` và chữ giao diện | Haiku 5.5 | low | `app/data.js`, `app/gloss.js`, `app/index.html`, `app/js/*` | Danh sách lỗi đã sửa |
+| 7 | [x] | **Chạy thử PWA trên Pages thật**: offline sau lần mở đầu, nâng cấp service worker, `404.html` sai đường dẫn ở trang sâu, ảnh chụp cho manifest | Sonnet 5.5 | medium | `app/sw.js`, `app/404.html`, `app/manifest.json` | Mở offline được trên bản thật |
+| 8 | [~] | **Chính tả và văn phong** tiếng Việt cho `data.js`, `gloss.js` và chữ giao diện | Haiku 5.5 | low | `app/data.js`, `app/gloss.js`, `app/index.html`, `app/js/*` | Danh sách lỗi đã sửa |
 
 Lưu ý: việc 8 đụng `data.js` như việc 1, nên làm sau việc 1.
 

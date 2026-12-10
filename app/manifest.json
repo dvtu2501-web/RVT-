@@ -3,6 +3,7 @@
  "short_name": "Revit Lab",
  "description": "Tự học Revit 2027 trong 28 tuần để triển khai hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ.",
  "lang": "vi",
+ "id": "./",
  "start_url": "./#hom-nay",
  "scope": "./",
  "display": "standalone",
@@ -13,6 +14,10 @@
   {"src": "logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
   {"src": "logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
   {"src": "logo-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ],
+ "screenshots": [
+  {"src": "screenshots/hom-nay-wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Màn hình Hôm nay"},
+  {"src": "screenshots/hom-nay-narrow.png", "sizes": "412x915", "type": "image/png", "form_factor": "narrow", "label": "Màn hình Hôm nay trên điện thoại"}
  ],
  "shortcuts": [
   {"name": "Từ điển thuật ngữ", "url": "./#tra-cuu/tu-dien", "icons": [{"src": "logo-192.png", "sizes": "192x192"}]},
