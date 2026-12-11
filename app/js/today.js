@@ -1,11 +1,23 @@
 /* Màn Hôm nay: tuần đang học, tích việc, ghi chú, sang tuần */
-import {$,$$,esc,on,toast,icon,fillBars} from "./util.js";
-import {S,W,STAGES,setVal,wDone,streak,flags} from "./state.js";
+import {$,$$,esc,on,emit,toast,icon,fillBars} from "./util.js";
+import {S,SET,saveSet,W,STAGES,setVal,wDone,streak,flags} from "./state.js";
 import {makeLinker} from "./terms.js";
 import {installOffered,promptInstall,dismissInstall} from "./install.js";
 import {reviewCard} from "./review.js";
 
 const key=(w,i)=>w[1]+"-"+i;
+/* Mức chi tiết của bài: Gọn = gập hết các khối, Vừa = mặc định (mở khối đáng mở), Đủ = mở hết */
+const isOpen=(lvl,def)=>lvl==="du"||(lvl==="vua"&&def);
+export const detailLevel=()=>SET.detail;
+/* Mức đang chọn có khớp với thực tế không (người dùng tự gập hay mở từng khối thì không còn khớp) */
+export const detailMatches=()=>{const lvl=SET.detail;return $$("#today details.fold").every(d=>d.open===isOpen(lvl,d.dataset.def==="1"))};
+export const anyFoldOpen=()=>$$("#today details.fold").some(d=>d.open);
+export function setDetail(lvl){
+ if(!["gon","vua","du"].includes(lvl))return;
+ SET.detail=lvl;saveSet();
+ $$("#today details.fold").forEach(d=>{d.open=isOpen(lvl,d.dataset.def==="1")});
+ emit("detail");
+}
 const weekBtn=(w,dir,where)=>{
  const t=dir<0?W[w[1]-1]:W[w[1]+1],off=!t;
  return `<button type="button" class="btn btn-wk" data-act="${dir<0?"prev":"next"}" data-where="${where}"${off?' aria-disabled="true"':""}>${dir<0?icon("chev-l","ic-sm")+`<span>${off?"Tuần trước":"Tuần "+t[1]}</span>`:`<span>${off?"Tuần sau":"Tuần "+t[1]}</span>`+icon("chev-r","ic-sm")}</button>`;
@@ -50,11 +62,12 @@ export function renderToday(){
  <div id="wkDone">${doneCard(w)}</div>
  <div id="tdReview">${reviewCard()}</div>
  <hr class="dim">
- <details class="fold"${d0===0?" open":""}><summary>Bài tập NP01</summary><div class="fold-body">${np}</div></details>
- <details class="fold"><summary>Đầu ra để qua tuần</summary><div class="fold-body">${out}</div></details>
- <details class="fold"${S.notes[w[1]]?" open":""}><summary>Ghi chú của bạn</summary><div class="fold-body"><label class="sr-only" for="note">Ghi chú tuần ${w[1]}</label><textarea id="note" maxlength="20000" data-wk="${w[1]}" placeholder="Lệnh hay quên, lỗi gặp phải, mẹo tự tìm ra…">${esc(S.notes[w[1]]||"")}</textarea><p class="saved" id="noteMsg"></p><p class="saved is-err" id="noteErr" role="alert"></p></div></details>
+ <details class="fold" data-def="${d0===0?1:0}"${isOpen(SET.detail,d0===0)?" open":""}><summary>Bài tập NP01</summary><div class="fold-body">${np}</div></details>
+ <details class="fold" data-def="0"${isOpen(SET.detail,false)?" open":""}><summary>Đầu ra để qua tuần</summary><div class="fold-body">${out}</div></details>
+ <details class="fold" data-def="${S.notes[w[1]]?1:0}"${isOpen(SET.detail,!!S.notes[w[1]])?" open":""}><summary>Ghi chú của bạn</summary><div class="fold-body"><label class="sr-only" for="note">Ghi chú tuần ${w[1]}</label><textarea id="note" maxlength="20000" data-wk="${w[1]}" placeholder="Lệnh hay quên, lỗi gặp phải, mẹo tự tìm ra…">${esc(S.notes[w[1]]||"")}</textarea><p class="saved" id="noteMsg"></p><p class="saved is-err" id="noteErr" role="alert"></p></div></details>
  <div class="wk-nav wk-foot">${weekBtn(w,-1,"foot")}${weekBtn(w,1,"foot")}</div>`;
  fillBars($("#today"));
+ emit("detail");
 }
 
 /* Cập nhật tại chỗ khi tích việc, để không mất tiêu điểm */
@@ -64,10 +77,11 @@ function refresh(){
  labels.forEach((l,i)=>l.classList.toggle("is-next",i===next));
  $("#wkProg").innerHTML=progressHtml(w);fillBars($("#wkProg"));$("#wkDone").innerHTML=doneCard(w);
 }
-export function goWeek(n){
+/* focus:false khi gọi từ ô chọn tuần: tiêu điểm ở lại ô chọn để người dùng bàn phím chọn tiếp được */
+export function goWeek(n,{focus=true}={}){
  n=Math.max(0,Math.min(W.length-1,n));if(n===S.cur)return;
  flushNote();
- setVal("cur",n);renderToday();window.scrollTo(0,0);$("#weekTitle").focus({preventScroll:true});
+ setVal("cur",n);renderToday();window.scrollTo(0,0);if(focus)$("#weekTitle").focus({preventScroll:true});
 }
 /* Ghi chú: gõ xong 400 ms thì lưu; lưu ngay khi rời trang, đổi tuần */
 let nt,pend=null;
@@ -118,6 +132,8 @@ export function initToday(){
   pend={wk:W[S.cur][1],val:e.target.value};$("#noteMsg").textContent="Đang lưu…";$("#noteErr").textContent="";
   clearTimeout(nt);nt=setTimeout(flushNote,400);
  });
+ // Sự kiện toggle không nổi bọt: bắt ở pha capture để ribbon và thanh View Control biết khối nào đang mở
+ root.addEventListener("toggle",e=>{if(e.target.matches("details.fold"))emit("detail")},true);
  window.addEventListener("pagehide",flushNote);
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushNote()});
  on("install",()=>{const b=$("#tdBanners");if(b)b.innerHTML=banners()});

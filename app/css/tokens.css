@@ -1,13 +1,16 @@
 /* Design tokens: màu, chữ, khoảng cách, bo góc. Xem docs/design/dac-ta-thiet-ke.md mục 3.
-   Đỏ --brand chỉ cho logo, tem P01/C01, vạch đầu trang. Mọi thứ tương tác dùng --accent (xanh bản vẽ). */
+   Khung xám kiểu phần mềm BIM: --chrome (thanh QAT, hàng tab), --ribbon (dải lệnh), --canvas (vùng vẽ giấy kẻ ô).
+   Đỏ --brand chỉ cho tem P01/C01. Mọi thứ tương tác dùng --accent; --ctx (xanh lá) chỉ cho tab ngữ cảnh. */
 :root{
- --bg:#eff1ee;--surface:#ffffff;--surface-2:#f2f4f1;
- --text:#16191d;--text-2:#565c63;
- --border:#d3d7d2;--border-strong:#858b91;
+ --chrome:#e6e9ec;--ribbon:#f6f7f8;--canvas:#fbfcfb;
+ --bg:var(--canvas);--surface:#ffffff;--surface-2:var(--ribbon);
+ --text:#1b1f24;--text-2:#4f5660;
+ --border:#cdd2d7;--border-strong:#7d858f;--ctl-line:#7d858f;
  /* Nét bản vẽ: --ink cho khung tên, --grid cho giấy kẻ ô (ô nhỏ 8px, ô lớn 40px) */
  --ink:#2b3138;--grid:rgba(31,78,140,.055);--grid-major:rgba(31,78,140,.1);
  --brand:#c8321f;
- --accent:#1f4e8c;--on-accent:#ffffff;--accent-bg:#e8eef7;
+ --accent:#1f4e8c;--on-accent:#ffffff;--accent-bg:#e3ebf6;
+ --ctx:#1b6430;--ctx-bg:#dcefe0;
  --ok:#1f7a45;--ok-bg:#e6f4ec;
  --warn:#8a5a00;--warn-bg:#fdf1d6;
  --danger:#a8200d;--danger-bg:#fbe9e5;
@@ -17,26 +20,31 @@
 
  --fs-xs:13px;--fs-sm:14px;--fs-md:16px;--fs-lg:18px;--fs-xl:22px;--fs-2xl:24px;
  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;
- --r-1:2px;--r-2:3px;--r-3:6px;--r-pill:999px;
+ --r-1:0;--r-2:2px;--r-3:6px;--r-pill:2px;
  --measure:720px;--top-h:48px;--nav-h:64px;--gutter:16px;
+ --qat-h:48px;--tab-h:44px;--ribbon-h:72px;--status-h:32px;
+ /* --chrome-live: chiều cao thật của khung trên (QAT, hàng tab, dải lệnh, Options Bar), ribbon.js đo và đặt vào đây */
+ --chrome-h:var(--chrome-live,var(--qat-h));
  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
  --font-cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
 }
-@media (min-width:640px){:root{--fs-2xl:28px;--top-h:56px;--gutter:24px}}
+@media (min-width:640px){:root{--fs-2xl:28px;--top-h:56px;--gutter:24px;--qat-h:44px;--chrome-h:var(--chrome-live,calc(var(--qat-h) + var(--tab-h)))}}
 
 :root[data-theme=dark]{
- --bg:#0e1c2c;--surface:#13263a;--surface-2:#1a3049;
- --text:#e9eff6;--text-2:#a8b9cc;--border:#2a4361;--border-strong:#5f7a9b;
- --ink:#9fbbe0;--grid:rgba(159,187,224,.06);--grid-major:rgba(159,187,224,.12);
- --brand:#ff6b55;--accent:#8db4ee;--on-accent:#0b1a2e;--accent-bg:#1c3657;
+ --chrome:#262c35;--ribbon:#313945;--canvas:#1c2128;
+ --bg:#1c2128;--surface:#262c35;--surface-2:#313945;
+ --text:#e6e9ed;--text-2:#a9b2bd;--border:#3d4753;--border-strong:#808b9a;--ctl-line:#808b9a;
+ --ink:#aeb9c7;--grid:rgba(174,185,199,.06);--grid-major:rgba(174,185,199,.12);
+ --brand:#ff6b55;--accent:#8db4ee;--on-accent:#0b1a2e;--accent-bg:#1c3657;--ctx:#86d39a;--ctx-bg:#1f3a28;
  --ok:#4fc283;--ok-bg:#13352a;--warn:#f0b84a;--warn-bg:#33270c;
  --danger:#ff8a7a;--danger-bg:#3a1d18;--focus:#8db4ee;
  --shadow-1:0 1px 2px rgba(0,0,0,.4);--shadow-2:0 8px 24px rgba(0,0,0,.6);--scrim:rgba(0,0,0,.6);color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
- --bg:#0e1c2c;--surface:#13263a;--surface-2:#1a3049;
- --text:#e9eff6;--text-2:#a8b9cc;--border:#2a4361;--border-strong:#5f7a9b;
- --ink:#9fbbe0;--grid:rgba(159,187,224,.06);--grid-major:rgba(159,187,224,.12);
- --brand:#ff6b55;--accent:#8db4ee;--on-accent:#0b1a2e;--accent-bg:#1c3657;
+ --chrome:#262c35;--ribbon:#313945;--canvas:#1c2128;
+ --bg:#1c2128;--surface:#262c35;--surface-2:#313945;
+ --text:#e6e9ed;--text-2:#a9b2bd;--border:#3d4753;--border-strong:#808b9a;--ctl-line:#808b9a;
+ --ink:#aeb9c7;--grid:rgba(174,185,199,.06);--grid-major:rgba(174,185,199,.12);
+ --brand:#ff6b55;--accent:#8db4ee;--on-accent:#0b1a2e;--accent-bg:#1c3657;--ctx:#86d39a;--ctx-bg:#1f3a28;
  --ok:#4fc283;--ok-bg:#13352a;--warn:#f0b84a;--warn-bg:#33270c;
  --danger:#ff8a7a;--danger-bg:#3a1d18;--focus:#8db4ee;
  --shadow-1:0 1px 2px rgba(0,0,0,.4);--shadow-2:0 8px 24px rgba(0,0,0,.6);--scrim:rgba(0,0,0,.6);color-scheme:dark}}

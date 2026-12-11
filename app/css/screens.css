@@ -59,7 +59,8 @@
 /* Thống kê 7 ngày qua */
 .stats{margin-top:var(--s-2)}
 .st-h{font-size:var(--fs-lg)}
-.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;margin:var(--s-2) 0 0;background:var(--ink);border:1.5px solid var(--ink)}
+.st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:var(--s-2) 0 0;background:var(--ink);border:1.5px solid var(--ink)}
+@media (min-width:600px){.st-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .st{display:flex;flex-direction:column;gap:2px;padding:var(--s-3);background:var(--surface)}
 .st dt{font:600 12px/1.4 var(--font-cond);letter-spacing:.02em;color:var(--text-2)}
 .st dd{margin:0;font-size:var(--fs-sm)}

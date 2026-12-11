@@ -1,5 +1,5 @@
 /* Điểm vào: nối các module, điều hướng giữa 5 màn, phím tắt */
-import {$,$$,on} from "./util.js";
+import {$,$$,on,toast} from "./util.js";
 import {S,W,setVal} from "./state.js";
 import {startRouter,navigate} from "./router.js";
 import {initShell,setView,paintChrome} from "./ui-shell.js";
@@ -12,9 +12,11 @@ import {initToday,renderToday,reloadToday,goWeek,busyTyping} from "./today.js";
 import {initMap,renderMap} from "./map.js";
 import {initLookup,showLookup,focusSearch} from "./lookup.js";
 import {initRelease,renderRelease} from "./release.js";
-import {initSettings,showSettings} from "./settings.js";
+import {initSettings,showSettings,toggleTheme,exportJson} from "./settings.js";
 import {initReminder,pushMeta,checkReminder} from "./reminder.js";
 import {initReview,renderReview} from "./review.js";
+import {initRibbon} from "./ribbon.js";
+import {initBrowser} from "./browser.js";
 
 const SHOW={
  "hom-nay":()=>renderToday(),
@@ -42,6 +44,16 @@ function reload(){
  if(view==="cai-dat")showSettings();
 }
 
+/* Thanh truy cập nhanh (QAT): gọi lại hàm có sẵn */
+function qat(){
+ $("#qat").addEventListener("click",e=>{
+  const b=e.target instanceof Element&&e.target.closest("[data-act]");if(!b)return;
+  if(b.dataset.act==="qat-save"){exportJson();toast("Đã lưu tiến độ ra file")}
+  else if(b.dataset.act==="qat-search")focusSearch();
+  else if(b.dataset.act==="qat-theme")toggleTheme();
+ });
+}
+
 function keys(){
  document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="k"&&!$("dialog[open]")){e.preventDefault();focusSearch();return}
@@ -57,10 +69,10 @@ function keys(){
 }
 
 initShell();initInstall();initNet();initReminder();
-initToday();initMap();initLookup();initRelease();initSettings();initTutor();initTerms();initReview();
+initToday();initMap();initLookup();initRelease();initSettings();initTutor();initTerms();initReview();initRibbon();initBrowser();
 on("progress",paintChrome);on("reload",reload);
 on("persist",paintChrome);
-paintChrome();keys();
+paintChrome();keys();qat();
 startRouter(enter);
 registerSW().then(()=>{pushMeta();checkReminder()});
 loadBepFile();   // bep-codes.json cạnh index.html (chỉ có khi chạy cục bộ); không có thì bỏ qua

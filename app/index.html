@@ -19,7 +19,8 @@
 <meta property="og:image:height" content="800">
 <meta property="og:image:alt" content="Màn hình Hôm nay của Revit Residence Lab">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#7d0a0c">
+<meta name="theme-color" content="#e6e9ec" media="(prefers-color-scheme: light)" data-c="#e6e9ec">
+<meta name="theme-color" content="#262c35" media="(prefers-color-scheme: dark)" data-c="#262c35">
 <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="icon" href="logo-192.png" type="image/png" sizes="192x192">
@@ -50,33 +51,80 @@
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-logo" viewBox="0 0 24 24"><path d="M7 19V5h6a3.5 3.5 0 0 1 0 7H7M13 12l4 7"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7M19 5v14"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7M5 5v14"/></symbol>
+ <symbol id="i-review" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18.5 3v4h-4M5.5 21v-4h4"/></symbol>
+ <symbol id="i-fold" viewBox="0 0 24 24"><path d="M5 9l7-5 7 5M5 15l7 5 7-5"/></symbol>
+ <symbol id="i-unfold" viewBox="0 0 24 24"><path d="M5 4l7 5 7-5M5 20l7-5 7 5"/></symbol>
+ <symbol id="i-here" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+ <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
 </svg>
 
 <button type="button" class="skip" id="skipBtn">Bỏ qua, tới bài học</button>
 
 <div class="app" id="app">
 
- <nav class="nav" id="nav" aria-label="Mục chính">
-  <a class="nav-logo" href="#hom-nay"><img src="logo.svg" alt="" width="36" height="36"><span class="nav-name">Revit Residence Lab</span><span class="sr-only">, về Hôm nay</span></a>
-  <ul class="nav-list">
-   <li><a class="nav-link" href="#hom-nay" data-v="hom-nay"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-today"/></svg><span>Hôm nay</span></a></li>
-   <li><a class="nav-link" href="#lo-trinh" data-v="lo-trinh"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-map"/></svg><span>Lộ trình</span></a></li>
-   <li><a class="nav-link" href="#tra-cuu" data-v="tra-cuu"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span>Tra cứu</span></a></li>
-   <li><a class="nav-link" href="#phat-hanh" data-v="phat-hanh"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-release"/></svg><span>Phát hành</span></a></li>
-   <li><a class="nav-link" href="#cai-dat" data-v="cai-dat"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg><span>Cài đặt</span></a></li>
-  </ul>
- </nav>
+ <div class="chrome" id="chrome">
+  <header class="qat" id="qat">
+   <a class="qat-logo" href="#hom-nay" aria-label="Revit Residence Lab, về Hôm nay"><span class="qat-mark"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-logo"/></svg></span></a>
+   <span class="qat-sep" aria-hidden="true"></span>
+   <div class="qat-tools" role="group" aria-label="Truy cập nhanh">
+    <button type="button" class="qat-btn qat-save" data-act="qat-save" aria-label="Lưu tiến độ ra file" title="Lưu tiến độ ra file"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-save"/></svg></button>
+    <button type="button" class="qat-btn qat-search" data-act="qat-search" aria-label="Tìm (Ctrl K)" title="Tìm (Ctrl K)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></button>
+    <button type="button" class="qat-btn qat-theme" data-act="qat-theme" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-theme"/></svg></button>
+   </div>
+   <p class="qat-title"><span class="qat-long" id="qatLong">Revit Residence Lab · NP01 · Tuần 1</span><span class="qat-short" id="qatShort">Tuần 1</span></p>
+  </header>
+  <nav class="nav" id="nav" aria-label="Mục chính">
+   <ul class="nav-list">
+    <li><a class="nav-link" href="#hom-nay" data-v="hom-nay"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-today"/></svg><span>Hôm nay</span></a></li>
+    <li><a class="nav-link" href="#lo-trinh" data-v="lo-trinh"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-map"/></svg><span>Lộ trình</span></a></li>
+    <li><a class="nav-link" href="#tra-cuu" data-v="tra-cuu"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span>Tra cứu</span></a></li>
+    <li><a class="nav-link" href="#phat-hanh" data-v="phat-hanh"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-release"/></svg><span>Phát hành</span></a></li>
+    <li><a class="nav-link" href="#cai-dat" data-v="cai-dat"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg><span>Cài đặt</span></a></li>
+   </ul>
+   <button type="button" class="ctx-tab" id="ctxTab" data-act="ctx" hidden title="Về bài của tuần này">Sửa | Tuần 1</button>
+  </nav>
+  <div class="ribbon" id="ribbon" hidden>
+   <div class="rb-panels" id="rbPanels">
+    <div class="rb-panel" data-for="hom-nay" role="group" aria-label="Chuyển tuần">
+     <button type="button" class="rb-btn" data-act="rb-prev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-prev"/></svg><span class="rb-t">Tuần trước</span></button>
+     <button type="button" class="rb-btn" data-act="rb-next"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-next"/></svg><span class="rb-t">Tuần sau</span></button>
+    </div>
+    <div class="rb-panel" data-for="lo-trinh" role="group" aria-label="Lộ trình">
+     <a class="rb-btn" href="#hom-nay"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-here"/></svg><span class="rb-t">Tuần đang học</span></a>
+    </div>
+    <div class="rb-panel" data-for="hom-nay lo-trinh" role="group" aria-label="Ôn tập">
+     <button type="button" class="rb-btn" data-act="rb-review"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-review"/></svg><span class="rb-t">Ôn tập</span><b class="rb-badge" id="rbDue" aria-hidden="true" hidden>0</b><span class="sr-only" id="rbDueSr"></span></button>
+    </div>
+    <div class="rb-panel" data-for="hom-nay" role="group" aria-label="Bài học">
+     <button type="button" class="rb-btn" data-act="rb-fold"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-fold"/></svg><span class="rb-t">Gập bài</span></button>
+    </div>
+    <div class="rb-panel rb-ask" id="rbAsk" role="group" aria-label="Gia sư">
+     <button type="button" class="btn btn-sm rb-btn" id="askTop"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span class="rb-t">Hỏi gia sư</span></button>
+    </div>
+   </div>
+   <button type="button" class="rb-toggle" id="rbToggle" aria-expanded="true" aria-controls="rbPanels" aria-label="Thu gọn dải lệnh" title="Thu gọn dải lệnh"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-up"/></svg></button>
+  </div>
+  <div class="optbar" id="optbar" hidden>
+   <label class="ob-l" for="wkSel">Tuần</label>
+   <select id="wkSel"></select>
+   <span class="ob-stage" id="obStage"></span>
+  </div>
+ </div>
+
+ <aside class="browser" id="browser" aria-labelledby="brH">
+  <h2 class="br-h" id="brH">Trình duyệt dự án</h2>
+  <div class="br-tree" id="brTree"></div>
+ </aside>
 
  <div class="col" id="col">
   <header class="topbar" id="topbar">
    <p class="tb-title" id="tbTitle" tabindex="-1">Hôm nay</p>
-   <div class="tb-right">
-    <span class="stamp" id="stamp" title="Phiên bản hồ sơ NP01">P01</span>
-    <span id="net" class="pill pill-net" data-s="warn" data-g="tri" hidden><span class="pill-dot" aria-hidden="true"></span><span class="pill-long">Không có mạng</span><span class="pill-short" aria-hidden="true"></span></span>
-    <span class="sr-only" id="netLive" role="status"></span>
-    <span class="pill pill-prog" id="progChip" role="img" aria-label="Tiến độ tổng 0%">0%</span>
-    <button type="button" class="btn btn-sm" id="askTop"><svg class="ic ic-sm" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>Hỏi gia sư</button>
-   </div>
+   <div class="tb-right" id="tbRight"></div>
   </header>
 
   <main id="main" tabindex="-1">
@@ -223,6 +271,8 @@
      <p class="hint">Xóa bản tiến độ, ghi chú, checklist và câu ôn tập đang lưu trên máy này. Nên lưu ra file trước.</p>
      <div class="row"><button type="button" class="btn btn-danger" id="wipe">Xóa bản trên máy này</button></div>
     </section>
+
+    <p class="legal">Không liên kết với Autodesk. Revit là nhãn hiệu của Autodesk, Inc.</p>
    </section>
 
   </main>
@@ -257,8 +307,18 @@
     <p class="hint" id="glossEmpty">Chạm một thuật ngữ gạch chân chấm trong bài để xem nghĩa ở đây.</p>
     <div id="glossBody" hidden>
      <h2 class="pane-title" id="popTitle" tabindex="-1"></h2>
-     <p class="vn" id="popVn"></p>
-     <p id="popTxt"></p>
+     <table class="props" aria-label="Thuộc tính của thuật ngữ">
+      <tbody>
+       <tr class="pr-g"><th colspan="2" scope="colgroup">Định danh</th></tr>
+       <tr><th scope="row">Tiếng Việt</th><td id="popVn"></td></tr>
+       <tr><th scope="row">Nhóm</th><td id="popGrp"></td></tr>
+      </tbody>
+      <tbody>
+       <tr class="pr-g"><th colspan="2" scope="colgroup">Mô tả</th></tr>
+       <tr><th scope="row">Nghĩa</th><td id="popTxt"></td></tr>
+       <tr id="popAltRow"><th scope="row">Cách viết khác</th><td id="popAlt"></td></tr>
+      </tbody>
+     </table>
      <div class="row">
       <a href="#tra-cuu/tu-dien" id="popMore">Xem trong từ điển</a>
       <button type="button" class="btn btn-sm" id="popAsk">Hỏi gia sư về mục này</button>
@@ -266,6 +326,31 @@
     </div>
    </div>
    <div class="compose compose-row"><button type="button" class="btn" id="popClose">Đóng</button></div>
+  </div>
+ </div>
+
+ <div class="status" id="status" role="group" aria-label="Trạng thái">
+  <div class="sb-l">
+   <div class="vcb" id="vcb" role="group" aria-label="Điều khiển khung nhìn">
+    <div class="seg vcb-seg" id="vcbDetail" role="group" aria-label="Mức chi tiết của bài">
+     <button type="button" data-d="gon" aria-pressed="false">Gọn</button>
+     <button type="button" data-d="vua" aria-pressed="true">Vừa</button>
+     <button type="button" data-d="du" aria-pressed="false">Đủ</button>
+    </div>
+    <div class="seg vcb-seg" id="vcbTheme" role="group" aria-label="Giao diện">
+     <button type="button" data-t="light" aria-pressed="true">Sáng</button>
+     <button type="button" data-t="dark" aria-pressed="false">Tối</button>
+    </div>
+   </div>
+   <span id="net" class="pill pill-net" data-s="warn" data-g="tri" hidden><span class="pill-dot" aria-hidden="true"></span><span class="pill-long">Không có mạng</span><span class="pill-short" aria-hidden="true"></span></span>
+   <span class="sr-only" id="netLive" role="status"></span>
+   <span class="sb-saved" id="sbSaved">Đã lưu</span>
+  </div>
+  <div class="sb-r">
+   <span class="sb-x" id="sbStreak"></span>
+   <span class="sb-x" id="sbDue"></span>
+   <span class="pill pill-prog" id="progChip" role="img" aria-label="Tiến độ tổng 0%">0%</span>
+   <span class="stamp" id="stamp" title="Phiên bản hồ sơ NP01">P01</span>
   </div>
  </div>
 </div>

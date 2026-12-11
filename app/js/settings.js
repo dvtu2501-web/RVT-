@@ -7,12 +7,28 @@ import {hasBep,bepCount} from "./bep.js";
 import {readUse,resetUse,limitUsd,fmtUsd} from "./usage.js";
 
 /* ---------- Giao diện sáng, tối ---------- */
+/* Màu thanh trình duyệt (theme-color): tự động thì theo media của hai thẻ meta; chọn tay thì cả hai thẻ cùng lấy màu của giao diện đã chọn */
+function paintThemeColor(t){
+ const L=$('meta[name=theme-color][media*="light"]'),D=$('meta[name=theme-color][media*="dark"]');
+ if(!L||!D)return;
+ L.content=t==="dark"?D.dataset.c:L.dataset.c;D.content=t==="light"?L.dataset.c:D.dataset.c;
+}
 export function applyTheme(){
  const t=SET.theme||"auto";
  if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
  $$("#themeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===t)));
+ const dark=t==="auto"?matchMedia("(prefers-color-scheme:dark)").matches:t==="dark",q=$(".qat-theme");
+ paintThemeColor(t);
+ $$("#vcbTheme button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===(dark?"dark":"light"))));
+ if(q){const l=dark?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối";q.setAttribute("aria-label",l);q.title=l}
 }
-const exportJson=()=>download(new Blob([JSON.stringify({app:"revit-residence-lab",exported:new Date().toISOString(),state:S},null,1)],{type:"application/json"}),"revit-residence-lab-"+today()+".json");
+/* Nút Sáng/Tối trên QAT: đảo giao diện đang hiển thị (kể cả khi đang ở chế độ Tự động) */
+export function toggleTheme(){
+ const d=document.documentElement.dataset.theme,dark=d?d==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+ SET.theme=dark?"light":"dark";saveSet();applyTheme();
+}
+export function setTheme(t){SET.theme=t;saveSet();applyTheme()}
+export const exportJson=()=>download(new Blob([JSON.stringify({app:"revit-residence-lab",exported:new Date().toISOString(),state:S},null,1)],{type:"application/json"}),"revit-residence-lab-"+today()+".json");
 
 function paintRem(){
  $("#remTime").value=SET.remTime;
@@ -48,6 +64,7 @@ export function showSettings(){
 
 export function initSettings(){
  applyTheme();
+ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyTheme);   // chế độ Tự động: đổi theo hệ thống
  $("#themeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SET.theme=b.dataset.t;saveSet();applyTheme()});
  $("#instBtn").addEventListener("click",()=>promptInstall());
  on("install",()=>{$("#instRow").hidden=!canInstall()});

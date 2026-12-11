@@ -176,6 +176,24 @@ Không dùng cỡ lớn hơn 28px (hiện đến 52px). Tiêu đề không cần
 
 **Ánh xạ từ biến cũ:** `--paper`->`--surface`, `--ink`->`--text`, `--mute`->`--text-2`, `--line`->`--border`, `--grid`->`--surface-2`, `--ok`/`--okbg`->`--ok`/`--ok-bg`. `--red` tách theo ngữ cảnh: tem/logo -> `--brand`; chọn, liên kết, `.term`, `.code`, `.nref`, tiến độ -> `--accent`; "Xóa tiến độ" -> `--danger`. `--redbg` dùng để làm nổi dòng nguồn N* và ô thuật ngữ `.flash` -> đổi thành `--accent-bg`. Mã BEP `.code` hiện màu đỏ: đổi thành `--accent` (đỏ dễ bị đọc là lỗi).
 
+### 3.x Bố cục kiểu Revit (gợi nhớ, không chép giao diện)
+
+Từ 640px khung app xếp như một phần mềm BIM, màu xám trung tính; chỉ tab ngữ cảnh dùng xanh lá. Không dùng logo, biểu tượng hay phông của Autodesk (biểu tượng tự vẽ trong sprite SVG, giữ IBM Plex); Cài đặt có dòng "Không liên kết với Autodesk. Revit là nhãn hiệu của Autodesk, Inc."
+
+| Vùng | Phần tử | Ghi chú |
+|---|---|---|
+| QAT (thanh truy cập nhanh) | `#qat`: logo, Lưu tiến độ ra file, Tìm (Ctrl K), Sáng/Tối, tên "Revit Residence Lab · NP01 · Tuần N" | Gọi lại hàm có sẵn qua `data-act`; dưới 640px rút còn logo, tên tuần, Tìm |
+| Tabs | `#nav`: 5 màn (`<nav>` với liên kết, `aria-current`), thêm tab ngữ cảnh xanh lá `#ctxTab` "Sửa \| Tuần N" ở Hôm nay | Dưới 640px hàng tab nằm ở đáy màn hình |
+| Ribbon | `#ribbon`: panel `role=group` có nhãn (Chuyển tuần, Ôn tập, Bài học, Gia sư), gập được (`#rbToggle`, `aria-expanded`, lưu `rrl-settings.rbCollapsed`) | Thứ tự Tab trùng thứ tự nhìn thấy ở mọi bề rộng, không dùng CSS `order` |
+| Options Bar | `#optbar`: chọn tuần nhanh, tên giai đoạn | Chỉ ở Hôm nay |
+| Project Browser | `#browser`: cây `<details>` giai đoạn → tuần, mỗi tuần "đã xong/tổng" và `aria-current` ở tuần đang học (`js/browser.js`) | Cột trái từ 1100px (200px, từ 1360px là 240px); dưới 1100px ẩn, màn Lộ trình vẫn là bản đồ đầy đủ. Bấm tuần gọi `goWeek` |
+| Canvas | `main`: giấy kẻ ô, khung tên, bảng việc | Lưới cuộn cùng nội dung, không dùng `background-attachment:fixed` |
+| Panel (Properties) | `#panel`: tab Gia sư và Thuật ngữ; Thuật ngữ là bảng 2 cột nhãn \| giá trị, hàng nhóm (Định danh, Mô tả), viền mảnh | Ghim cột phải từ 1100px, ngăn đè 640-1099px, tờ kéo từ đáy dưới 640px |
+| Status bar | `#status`: View Control Bar ở đầu bên trái, rồi `#net`, Đã lưu; bên phải chuỗi ngày, số câu ôn, `#progChip`, `#stamp` | Từ 640px ở đáy; dưới 640px dời vào thanh đỉnh. 640-899px bỏ chuỗi ngày và số câu ôn cho đủ chỗ |
+| View Control Bar | `#vcb` trong `#status`: Gọn/Vừa/Đủ (gập, mở khối bài) và Sáng/Tối | Nằm trong luồng nên không đè canvas; nút cao 32px, vùng bấm nới lên 44px. Tự gập hay mở từng khối thì cả ba nút `aria-pressed=false` và nhóm ghi "đang tùy chỉnh" |
+
+Token màu (sáng / tối), đã đo đạt AA: `--chrome` #e6e9ec / #262c35 (QAT, hàng tab, status), `--ribbon` #f6f7f8 / #313945 (ribbon, Options Bar, browser), `--canvas` #fbfcfb / #1c2128, `--text` #1b1f24 / #e6e9ed, `--text-2` #4f5660 / #a9b2bd, `--ctl-line` #7d858f / #808b9a (viền điều khiển), `--accent` #1f4e8c / #8db4ee, `--accent-bg` #e3ebf6 / #1c3657, `--ctx` #1b6430 / #86d39a và `--ctx-bg` #dcefe0 / #1f3a28 (chỉ tab ngữ cảnh). Chế độ tối đặt bằng `data-theme` trên `<html>` hoặc `prefers-color-scheme`. `manifest.json` dùng `#e6e9ec` cho `theme_color` và `background_color`.
+
 ## 4. Từng màn
 
 Khung chung (mọi màn): topbar gồm tên màn (h1 trên các màn không phải Hôm nay), chip mạng, chip tiến độ "62%". Chip mạng chỉ hiện khi mất mạng: "Không có mạng, tiến độ vẫn lưu trên máy" (warn, kèm chấm tam giác để không chỉ dựa màu; màn hẹp rút còn "Không có mạng"). Có mạng thì ẩn chip, vì tiến độ luôn lưu trên máy. Chip là vùng `role="status"`. Nút giao diện sáng/tối và nút cài app rời khỏi topbar (sang Cài đặt); nút cài app hiện thêm một thẻ thông báo đóng được ở đầu Hôm nay khi trình duyệt cho phép cài.
@@ -269,7 +287,7 @@ CSS tách theo lớp, nạp tuần tự bằng `<link>` (GitHub Pages dùng HTTP
 
 JS tách bằng ES module (`<script type="module" src="js/main.js">`, hợp `script-src 'self'`, không cần build; `data.js`, `gloss.js` vẫn là script thường nạp trước và đặt `window.RRL_*` như hiện nay): `js/state.js` (S, SET, persist, merge, `setVal`, tính tiến độ), `js/net.js` (chip mạng), `js/router.js` (hash, tương thích cũ), `js/ui-shell.js` (nav, topbar, panel, tờ kéo, focus), `js/today.js`, `js/map.js`, `js/lookup.js`, `js/bep.js`, `js/law.js`, `js/release.js`, `js/settings.js`, `js/tutor.js` (hỏi, quiz, thuật ngữ trong panel), `js/reminder.js`, `js/learn.js` (Leitner, thống kê 7 ngày), `js/review.js` (màn Ôn tập, thẻ Ôn tập), `js/search.js` (tìm bài học), `js/main.js`. Mỗi tệp dưới ~300 dòng, tách phần "tính toán" khỏi phần "vẽ HTML" để dễ thử. Đường dẫn thư mục con cần có trong `SHELL`. Nếu frontend-ui muốn tránh module (ví dụ trình duyệt cũ), dùng IIFE gắn `window.RRL` theo thứ tự `<script defer>`; cả hai đều hợp lệ, chỉ cần nhất quán.
 
-**Bắt buộc khi thêm tệp:** sửa `SHELL` trong `sw.js` (nếu thiếu một tệp thì `cache.addAll` thất bại và app không cài được offline) và tăng `VER` (hiện `rrl-v18`); CSP (thẻ meta trong `index.html`) giữ nguyên nếu không thêm nguồn mới. Không đưa `style` hoặc `script` nội tuyến vào HTML (CSP chặn cả hai; dùng class và tệp riêng). Trước khi tăng `VER` cần nhớ `sw.js` có `Cache-Control: no-cache` nên cập nhật sẽ đến người dùng ở lần mở sau.
+**Bắt buộc khi thêm tệp:** sửa `SHELL` trong `sw.js` (nếu thiếu một tệp thì `cache.addAll` thất bại và app không cài được offline) và tăng `VER` (hiện `rrl-v19`); CSP (thẻ meta trong `index.html`) giữ nguyên nếu không thêm nguồn mới. Không đưa `style` hoặc `script` nội tuyến vào HTML (CSP chặn cả hai; dùng class và tệp riêng). Trước khi tăng `VER` cần nhớ `sw.js` có `Cache-Control: no-cache` nên cập nhật sẽ đến người dùng ở lần mở sau.
 
 ### Danh sách việc theo thứ tự
 1. **qa-tester (song song, trước khi sửa):** chụp ảnh/ghi hành vi hiện tại ở 360, 900, 1300 (sáng, tối); lập bảng kiểm hồi quy từ mục 1 (dữ liệu, nhắc học, export/import, offline, CSP không báo lỗi console).

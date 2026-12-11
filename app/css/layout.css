@@ -1,29 +1,73 @@
-/* Khung app: nav, thanh đỉnh, ngăn phụ. Điểm ngắt: 640, 1100, 1360 */
+/* Khung app: thanh QAT, hàng tab, thanh đỉnh, ngăn phụ. Điểm ngắt: 640, 1100 */
 .app{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr)}
-.col{min-width:0;display:flex;flex-direction:column;min-height:100dvh}
-main{flex:1;padding:var(--s-4) var(--gutter) calc(var(--nav-h) + env(safe-area-inset-bottom) + 96px);outline:none}
+.col{min-width:0;display:flex;flex-direction:column;min-height:calc(100dvh - var(--chrome-h))}
+/* Vùng vẽ: giấy kẻ ô như bàn vẽ, ô lớn 40px, ô nhỏ 8px (cuộn cùng nội dung, không dùng fixed) */
+main{flex:1;padding:var(--s-4) var(--gutter) calc(var(--nav-h) + env(safe-area-inset-bottom) + 96px);outline:none;background-color:var(--canvas);
+ background-image:linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+  linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+ background-size:40px 40px,40px 40px,8px 8px,8px 8px}
 .view{max-width:var(--measure)}
 .view-narrow{max-width:640px}
 .view-wide{max-width:var(--measure)}
 
-/* Thanh đỉnh: vạch đỏ 3px là nhận diện, không phải trạng thái */
+/* Khung trên: QAT (thanh truy cập nhanh) + hàng tab. Trên điện thoại chỉ có QAT, hàng tab nằm đáy màn hình */
+.chrome{position:relative;grid-column:1/-1;z-index:12;background:var(--chrome)}
+.qat{display:flex;align-items:center;gap:var(--s-1);height:calc(var(--qat-h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--s-2) 0;
+ background:var(--chrome);border-bottom:1px solid var(--border)}
+.qat-logo{flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--on-accent);text-decoration:none;border:1px solid transparent;border-radius:var(--r-2)}
+.qat-mark{display:grid;place-items:center;width:32px;height:32px;background:var(--accent);border-radius:var(--r-2)}
+.qat-mark .ic{width:22px;height:22px}
+.qat-logo:hover{background:var(--ribbon);border-color:var(--ctl-line)}
+.qat-sep{flex:none;width:1px;height:24px;margin:0 var(--s-1);background:var(--border-strong)}
+.qat-tools{display:flex;align-items:center;gap:2px;order:2}
+.qat-btn{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:var(--r-2);background:none;color:var(--text)}
+.qat-btn:hover{background:var(--ribbon);border-color:var(--ctl-line)}
+.qat-btn:active{background:var(--accent-bg);border-color:var(--accent)}
+.qat-logo:focus-visible,.qat-btn:focus-visible{outline-offset:-3px}
+.qat-title{order:1;flex:1;min-width:0;margin:0 var(--s-2);font:600 var(--fs-sm)/1.2 var(--font);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qat-long,.qat-sep,.qat-save,.qat-theme{display:none}
+.ctx-tab{display:none}
+.tb-right:empty{display:none}
+
+/* Thanh đỉnh của màn: tên màn, tem, mạng, tiến độ. Dính đầu trang trên điện thoại */
 .topbar{position:sticky;top:0;z-index:10;height:var(--top-h);display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);
  padding:0 var(--gutter);padding-top:env(safe-area-inset-top);box-sizing:content-box;
- background:var(--surface);border-top:3px solid var(--brand);border-bottom:1px solid var(--border)}
+ background:var(--ribbon);border-bottom:1px solid var(--border)}
 .tb-title{font:700 var(--fs-lg)/1.2 var(--font-cond);margin:0;outline-offset:4px;white-space:nowrap}
 .tb-right{display:flex;align-items:center;gap:var(--s-2);min-width:0}
 #askTop{display:none}
+/* Thanh trạng thái: nằm đáy màn hình từ 640px; dưới 640px ribbon.js dời nó vào thanh đỉnh (chỉ còn mạng, tiến độ, tem) */
+.status{grid-column:1/-1;position:sticky;bottom:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);
+ min-height:var(--status-h);padding:0 var(--s-4);padding-bottom:env(safe-area-inset-bottom);box-sizing:content-box;
+ background:var(--chrome);border-top:1px solid var(--border-strong);font-size:var(--fs-xs);line-height:1.2;color:var(--text-2)}
+.sb-l,.sb-r{display:flex;align-items:center;gap:var(--s-3);min-width:0}
+.sb-r{justify-content:flex-end}
+.sb-saved::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--ok);border-radius:50%}
+.sb-saved[data-s=warn]{color:var(--warn);font-weight:600}
+.sb-saved[data-s=warn]::before{background:var(--warn);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sb-x{white-space:nowrap}
+.tb-right .status{position:static;min-height:0;padding:0;border:0;background:none;gap:var(--s-2)}
+.tb-right .sb-l,.tb-right .sb-r{gap:var(--s-2)}
+.tb-right .sb-saved,.tb-right .sb-x{display:none}
+.tb-right .ic{width:18px;height:18px}
+
+/* View Control Bar: đầu bên trái thanh trạng thái như Revit (chỉ từ 640px), nằm trong luồng nên không đè lên vùng vẽ.
+   Nút cao 32px cho vừa thanh; ::after nới vùng bấm lên 44px theo chiều dọc */
+.vcb{display:none;align-items:center;gap:var(--s-2)}
+.vcb-seg{overflow:visible}
+.vcb-seg>button{position:relative;flex:none;min-height:32px;padding:0 var(--s-3);min-width:52px;font-size:var(--fs-xs)}
+.vcb-seg>button::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
 
 /* Thanh dưới (< 640): 5 mục, mỗi mục >= 72px ở 360px */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding-bottom:env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--border)}
-.nav-logo{display:none}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding-bottom:env(safe-area-inset-bottom);background:var(--chrome);border-top:1px solid var(--border-strong)}
 .nav-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--nav-h)}
 .nav-list li{display:flex}
 .nav-link{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
  color:var(--text-2);text-decoration:none;font-size:12px;line-height:1.2;min-height:44px}
-.nav-link:hover{background:var(--surface-2)}
+.nav-link:hover{background:var(--ribbon)}
+.nav-link:focus-visible{outline-offset:-3px}
 .nav-link[aria-current=page]{color:var(--accent);font-weight:700}
-.nav-link[aria-current=page]::before{content:"";position:absolute;top:0;left:10%;right:10%;height:3px;background:var(--accent);border-radius:0 0 var(--r-1) var(--r-1)}
+.nav-link[aria-current=page]::before{content:"";position:absolute;top:0;left:10%;right:10%;height:3px;background:var(--accent)}
 
 /* Nút nổi hỏi gia sư (< 640) */
 .fab{position:fixed;right:var(--s-4);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s-4));z-index:15;
@@ -55,17 +99,34 @@ main{flex:1;padding:var(--s-4) var(--gutter) calc(var(--nav-h) + env(safe-area-i
 .compose textarea{min-height:64px}
 .compose-row{display:flex;justify-content:flex-end}
 
+/* Trình duyệt dự án: chỉ có từ 1100px (cột trái); dưới đó ẩn, màn Lộ trình vẫn là bản đồ đầy đủ */
+.browser{display:none}
 @media (min-width:640px){
- .app{grid-template-columns:72px minmax(0,1fr)}
  main{padding:var(--s-5) var(--gutter) var(--s-7)}
- .nav{position:sticky;top:0;left:auto;right:auto;bottom:auto;height:100dvh;align-self:start;padding:var(--s-3) 0;display:flex;flex-direction:column;gap:var(--s-3);border-top:0;border-right:1px solid var(--border)}
- .nav-logo{display:flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:44px;text-decoration:none;color:var(--text);font:700 var(--fs-sm)/1.1 var(--font-cond);padding:0 var(--s-2)}
- .nav-logo img{width:36px;height:36px}
- .nav-name{display:none}
- .nav-list{display:flex;flex-direction:column;height:auto;gap:var(--s-1)}
- .nav-link{min-height:64px;padding:var(--s-2) 0}
- .nav-link[aria-current=page]{background:var(--accent-bg)}
- .nav-link[aria-current=page]::before{top:8px;bottom:8px;left:0;right:auto;width:3px;height:auto;border-radius:0 var(--r-1) var(--r-1) 0}
+ html{scroll-padding-top:calc(var(--chrome-h) + 16px)}
+ .app{grid-template-rows:auto 1fr auto}
+ .col{min-height:calc(100dvh - var(--chrome-h) - var(--status-h))}
+ .vcb{display:flex}
+ .chrome{position:sticky;top:0}
+ .qat-sep{display:block}
+ .qat-save,.qat-theme{display:grid}
+ .qat-long{display:inline}
+ .qat-short{display:none}
+ .qat-tools{order:0}
+ .qat-title{flex:none;max-width:60%}
+ .topbar{position:static}
+ /* Hàng tab: tab đang xem nối liền với dải bên dưới, vạch xanh trên đầu */
+ .nav{position:static;display:flex;align-items:flex-end;height:var(--tab-h);padding:0 var(--s-2);border-top:0}
+ .nav-list{display:flex;height:100%;gap:2px}
+ .nav-link{flex:none;flex-direction:row;padding:0 var(--s-4);min-height:var(--tab-h);font-size:var(--fs-sm);font-weight:600;border:1px solid transparent;border-bottom:0}
+ .nav-link .ic{display:none}
+ .nav-link:hover{border-color:var(--ctl-line)}
+ .nav-link[aria-current=page]{background:var(--ribbon);color:var(--text);border-color:var(--border);height:calc(100% + 1px);margin-bottom:-1px;align-self:flex-start}
+ .nav-link[aria-current=page]::before{left:0;right:0}
+ .ctx-tab{display:inline-flex;align-items:center;align-self:flex-start;min-height:var(--tab-h);margin-left:var(--s-3);padding:0 var(--s-4);
+  background:var(--ctx-bg);color:var(--ctx);border:0;border-top:3px solid var(--ctx);border-radius:0;font:600 var(--fs-sm)/1.2 var(--font);white-space:nowrap;cursor:pointer}
+ .ctx-tab:hover{filter:brightness(.95)}
+ .ctx-tab:focus-visible{outline-offset:-3px}
  .fab{display:none}
  #askTop{display:inline-flex}
  /* Ngăn đè bên phải: mở khi cần, không làm hẹp bài, không phủ màn mờ */
@@ -74,21 +135,29 @@ main{flex:1;padding:var(--s-4) var(--gutter) calc(var(--nav-h) + env(safe-area-i
  .panel.open{transform:none}
 }
 @media (min-width:1100px){
- .app{grid-template-columns:72px minmax(0,1fr) 360px}
- /* Cột phải ghim, luôn hiện */
- .panel{position:sticky;top:0;left:auto;right:auto;bottom:auto;align-self:start;width:auto;transform:none;visibility:visible;
+ .app{--br-w:200px;grid-template-columns:var(--br-w) minmax(0,1fr) 360px}
+ .browser{display:block;grid-column:1;position:sticky;top:var(--chrome-h);align-self:start;overflow:auto;overscroll-behavior:contain;
+  height:calc(100dvh - var(--chrome-h) - var(--status-h));background:var(--ribbon);border-right:1px solid var(--border-strong)}
+ .col{grid-column:2}
+ .panel,.panel[data-tab=tutor]{grid-column:3}
+ /* Cột phải ghim dưới khung trên, luôn hiện */
+ .panel,.panel[data-tab=tutor]{position:sticky;top:var(--chrome-h);left:auto;right:auto;bottom:auto;align-self:start;width:auto;height:calc(100dvh - var(--chrome-h));transform:none;visibility:visible;
   border-radius:0;box-shadow:none;border-left:1px solid var(--border);transition:none}
+ .panel,.panel[data-tab=tutor]{height:calc(100dvh - var(--chrome-h) - var(--status-h))}
  #askTop{display:none}
- .panel-h{padding-top:calc(var(--s-2) + 3px)}
 }
-@media (min-width:1360px){
- .app{grid-template-columns:208px minmax(0,1fr) 360px}
- .nav{padding:var(--s-4) var(--s-3)}
- .nav-logo{justify-content:flex-start;padding:0 var(--s-2);font-size:var(--fs-md)}
- .nav-name{display:inline}
- .nav-link{flex-direction:row;justify-content:flex-start;gap:var(--s-3);min-height:48px;padding:0 var(--s-4);font-size:var(--fs-sm);border-radius:var(--r-2)}
- .nav-link[aria-current=page]::before{top:10px;bottom:10px;left:0}
+/* Màn thấp: khung trên không dính đầu trang (chiếm quá nhiều chỗ), ngăn ghim cũng bỏ độ lệch */
+@media (min-width:640px) and (max-height:640px){
+ .chrome{position:relative}
+ html{scroll-padding-top:16px}
 }
+@media (min-width:1100px) and (max-height:640px){
+ .panel,.panel[data-tab=tutor]{top:0;height:calc(100dvh - var(--status-h))}
+ .browser{top:0;height:calc(100dvh - var(--status-h))}
+}
+@media (min-width:1360px){.app{--br-w:240px}}
+/* Thanh trạng thái hẹp: bỏ bớt chữ phụ (chuỗi ngày, số câu ôn vẫn có ở ribbon) để View Control Bar không bị chen */
+@media (min-width:640px) and (max-width:899px){.sb-x{display:none}}
 @media (max-width:639px){
  /* Trạng thái mạng rút gọn trên điện thoại; bản đầy đủ vẫn có cho trình đọc màn hình */
  .pill-long{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

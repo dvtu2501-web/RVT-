@@ -25,6 +25,8 @@ let cur=-1;
 export function showTerm(i,from){
  const g=GL.items[i];if(!g)return;cur=i;
  $("#popTitle").textContent=g[0];$("#popVn").textContent=g[1];$("#popTxt").textContent=g[2];
+ $("#popGrp").textContent=g[3]||"";
+ const alt=(g[4]||[]).join(", ");$("#popAlt").textContent=alt;$("#popAltRow").hidden=!alt;
  $("#glossEmpty").hidden=true;$("#glossBody").hidden=false;
  openPanel("gloss",{from});
 }

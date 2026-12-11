@@ -1,7 +1,8 @@
 /* Khung app: thanh điều hướng, thanh đỉnh, ngăn phụ (Gia sư, Thuật ngữ).
    Ngăn phụ có 3 dạng theo bề rộng: ghim cột phải (>=1100), ngăn đè bên phải (640-1099), tờ kéo từ đáy (<640). */
-import {$,$$} from "./util.js";
-import {pct,released} from "./state.js";
+import {$,$$,emit} from "./util.js";
+import {S,W,pct,released,streak,flags} from "./state.js";
+import {dueCount} from "./learn.js";
 import {VIEWS} from "./router.js";
 
 const mqPinned=matchMedia("(min-width:1100px)"),mqOverlay=matchMedia("(min-width:640px)");
@@ -18,11 +19,21 @@ export function setView(view){
  // Màn Hôm nay có h1 riêng là tên tuần; các màn khác lấy tên màn làm h1
  if(view==="hom-nay")t.removeAttribute("role");else t.setAttribute("role","heading");
  if(view!=="hom-nay")t.setAttribute("aria-level","1");else t.removeAttribute("aria-level");
+ $("#ctxTab").hidden=view!=="hom-nay";
+ emit("view",view);
  document.title=view==="hom-nay"?"Revit Residence Lab · Tự học Revit 2027 trong 28 tuần":VIEWS[view]+" · Revit Residence Lab";
 }
 export function paintChrome(){
  const p=pct()+"%";$("#progChip").textContent=p;$("#progChip").setAttribute("aria-label","Tiến độ tổng "+p);
  const rv=released()?"C01":"P01";$("#stamp").textContent=rv;$("#stamp").classList.toggle("is-c",rv==="C01");
+ // Thanh trạng thái: lưu, chuỗi ngày học, số câu cần ôn (id #net, #progChip, #stamp giữ nguyên, chỗ đặt do ribbon.js lo)
+ const sv=$("#sbSaved");sv.textContent=flags.saveFailed?"Chưa lưu được":"Đã lưu";sv.dataset.s=flags.saveFailed?"warn":"ok";
+ sv.title=flags.saveFailed?"Không lưu được vào máy này. Hãy xuất file sao lưu ở Cài đặt.":"Tiến độ đã lưu trên máy này";
+ const k=streak(),d=dueCount();$("#sbStreak").textContent=k>0?"Chuỗi "+k+" ngày":"Chưa có chuỗi ngày học";
+ $("#sbDue").textContent=d>0?d+" câu cần ôn":"Không có câu cần ôn";
+ // QAT và tab ngữ cảnh theo tuần đang học
+ const w=W[S.cur];
+ if(w){$("#qatLong").textContent="Revit Residence Lab · NP01 · Tuần "+w[1];$("#qatShort").textContent="Tuần "+w[1]+" · "+w[2];$("#ctxTab").textContent="Sửa | Tuần "+w[1]}
 }
 
 /* ---------- Ngăn phụ ---------- */
@@ -35,7 +46,7 @@ export function reflect(){
  if(pin){p.setAttribute("role","complementary");p.removeAttribute("aria-modal")}
  else{p.setAttribute("role","dialog");p.setAttribute("aria-modal",m?"true":"false")}
  // Tờ gia sư đầy màn trên điện thoại: phần còn lại của trang bị khóa
- $("#nav").inert=m;$("#col").inert=m;$("#skipBtn").inert=m;
+ $("#chrome").inert=m;$("#col").inert=m;$("#skipBtn").inert=m;
  $("#fab").hidden=isOpen&&!pin;
  $("#panelX").hidden=pin;
 }

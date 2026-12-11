@@ -47,7 +47,7 @@ input:hover,textarea:hover,select:hover{border-color:var(--text-2)}
 .seg>button:focus-visible{outline-offset:-3px}
 .switch-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-height:48px;margin-top:var(--s-3);font-weight:600}
 .switch{position:relative;flex:none;width:52px;height:32px;border:1.5px solid var(--border-strong);border-radius:var(--r-pill);background:var(--surface-2);padding:0}
-.switch-knob{position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:var(--text-2);transition:transform .15s,background .15s}
+.switch-knob{position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:var(--r-1);background:var(--text-2);transition:transform .15s,background .15s}
 .switch[aria-checked=true]{background:var(--accent);border-color:var(--accent)}
 .switch[aria-checked=true] .switch-knob{transform:translateX(20px);background:var(--on-accent)}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 var(--s-2);border-radius:var(--r-pill);
@@ -178,3 +178,91 @@ dialog p{margin-top:var(--s-2);color:var(--text-2)}
 #toast.on{opacity:1}
 @media (min-width:640px){#toast{bottom:var(--s-5)}}
 kbd,.kbd{font:600 var(--fs-xs)/1 var(--font-cond);padding:3px 6px;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:var(--r-1);background:var(--surface-2);color:var(--text-2)}
+
+/* Dải lệnh (ribbon): mỗi panel là một nhóm lệnh của màn. Từ 640px là dải lớn dưới hàng tab, dưới 640px thu thành một hàng 44px */
+.ribbon{position:static;background:var(--ribbon);border-bottom:1px solid var(--border-strong)}
+.rb-panels{display:flex;align-items:stretch;min-height:44px}
+.rb-panel{display:contents}
+.rb-btn{position:relative;flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:var(--s-1);min-height:44px;padding:0 var(--s-1);
+ border:0;border-right:1px solid var(--border);border-radius:0;background:none;color:var(--text);font:600 13px/1.2 var(--font);text-decoration:none;cursor:pointer;white-space:nowrap}
+.rb-btn .ic{width:18px;height:18px}
+.rb-btn:hover{background:var(--surface-2);filter:brightness(.97)}
+.rb-btn:active{background:var(--accent-bg)}
+.rb-btn:focus-visible{outline-offset:-3px}
+.rb-btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.rb-btn[aria-pressed=true]{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+.rb-t{display:inline-flex;align-items:center;gap:var(--s-1)}
+/* Hàng 360px: thứ tự nhìn thấy trùng thứ tự trong mã (trước, sau, Ôn, Gập) nên Tab đi đúng chiều; không dùng CSS order */
+[data-act=rb-next]{flex-direction:row-reverse}
+[data-act=rb-fold]{border-right:0}
+.rb-lg{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rb-badge{display:none}
+.rb-ask{display:none}
+.rb-toggle{display:none}
+.optbar{display:none}
+@media (min-width:640px){
+ .ribbon{padding:0 var(--s-2)}
+ .rb-panels{min-height:var(--ribbon-h);padding:var(--s-1) 0}
+ .ribbon.is-collapsed .rb-panels{display:none}
+ .rb-panel{display:flex;align-items:stretch;gap:2px;padding:0 var(--s-2)}
+ .rb-panel:not([hidden])~.rb-panel:not([hidden]){border-left:1px solid var(--border-strong)}
+ .rb-panel .rb-btn{flex:none;flex-direction:column;justify-content:center;gap:2px;min-width:68px;min-height:64px;padding:2px var(--s-3);
+  border:1px solid transparent;border-radius:var(--r-2);background:none;font:600 13px/1.2 var(--font);color:var(--text)}
+ .rb-panel .rb-btn:hover{background:var(--ribbon);border-color:var(--ctl-line);filter:none}
+ .rb-panel .rb-btn:active{background:var(--accent-bg);border-color:var(--accent)}
+ .rb-panel .rb-btn .ic{width:24px;height:24px}
+ .rb-panel .rb-btn[aria-disabled=true]:hover{border-color:transparent}
+ .rb-lg{position:static!important;width:auto;height:auto;margin:0;overflow:visible;clip:auto}
+ .rb-sh{display:none}
+ .rb-badge{display:inline-grid;place-items:center;position:absolute;top:2px;right:6px;min-width:20px;height:20px;padding:0 5px;border-radius:var(--r-2);
+  background:var(--accent);color:var(--on-accent);font:700 12px/1 var(--font-cond)}
+ .rb-badge[hidden]{display:none}
+ .rb-ask{display:flex}
+ .rb-toggle{display:grid;place-items:center;position:absolute;top:calc(var(--qat-h) + env(safe-area-inset-top));right:var(--s-2);width:44px;height:var(--tab-h);padding:0;
+  border:1px solid transparent;border-radius:var(--r-2);background:none;color:var(--text)}
+ .rb-toggle:hover{background:var(--ribbon);border-color:var(--ctl-line)}
+ .rb-toggle:focus-visible{outline-offset:-3px}
+ .rb-toggle .ic{transition:transform .15s}
+ .rb-toggle[aria-expanded=false] .ic{transform:rotate(180deg)}
+ .optbar{display:flex;align-items:center;gap:var(--s-3);min-height:52px;padding:var(--s-1) var(--s-4);background:var(--ribbon);border-bottom:1px solid var(--border-strong)}
+ .ob-l{font-size:var(--fs-sm);font-weight:600}
+ .optbar select{width:auto;flex:0 1 380px;min-width:0;font-size:var(--fs-sm)}
+ .ob-stage{min-width:0;font-size:var(--fs-sm);color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (min-width:1100px){.rb-ask{display:none}}
+@media (min-width:640px) and (max-width:1099px){.rb-ask[hidden]{display:none}}
+@media (forced-colors:active){.rb-btn[aria-pressed=true],.rb-panel .rb-btn:hover{outline:2px solid Highlight}}
+
+/* Trình duyệt dự án: cây giai đoạn → tuần (cột trái từ 1100px) */
+.br-h{margin:0;padding:var(--s-3) var(--s-3) var(--s-2);border-bottom:1px solid var(--border);font:700 var(--fs-sm)/1.2 var(--font)}
+.br-stage{border-bottom:1px solid var(--border)}
+.br-stage>summary{display:flex;align-items:center;gap:var(--s-2);min-height:44px;padding:0 var(--s-3);cursor:pointer;list-style:none;font-size:var(--fs-sm);font-weight:600}
+.br-stage>summary::-webkit-details-marker{display:none}
+.br-stage>summary::before{content:"";flex:none;width:8px;height:8px;background:var(--text-2);clip-path:polygon(0 0,100% 50%,0 100%);transition:transform .12s}
+.br-stage[open]>summary::before{transform:rotate(90deg)}
+.br-stage>summary:hover{background:var(--chrome)}
+.br-stage>summary:focus-visible{outline-offset:-3px}
+.br-sn{flex:none;color:var(--text-2);font-weight:600}
+.br-st{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-weeks{list-style:none;margin:0;padding:0}
+.br-wk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-2);min-height:44px;padding:0 var(--s-3) 0 var(--s-5);
+ color:var(--text);text-decoration:none;font-size:var(--fs-sm)}
+.br-wk:hover{background:var(--chrome)}
+.br-wk:focus-visible{outline-offset:-3px}
+.br-n{font-weight:600;font-variant-numeric:tabular-nums}
+.br-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-c{font-size:var(--fs-xs);color:var(--text-2);font-variant-numeric:tabular-nums}
+.br-wk.is-done .br-c{color:var(--ok)}
+.br-wk[aria-current]{background:var(--accent-bg);box-shadow:inset 3px 0 0 var(--accent);font-weight:700}
+@media (forced-colors:active){.br-wk[aria-current]{outline:2px solid Highlight;outline-offset:-2px}}
+
+/* Thuật ngữ trong ngăn phụ: lưới thuộc tính kiểu bảng Properties, hai cột nhãn | giá trị, hàng nhóm, viền mảnh */
+.props{width:100%;margin-top:var(--s-3);border-collapse:collapse;border:1px solid var(--border-strong);font-size:var(--fs-sm);line-height:1.5}
+.props th,.props td{padding:var(--s-2) var(--s-3);border:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.props .pr-g th{background:var(--chrome);font-size:var(--fs-xs);font-weight:700;color:var(--text)}
+.props tbody th[scope=row]{width:34%;background:var(--ribbon);font-weight:600;color:var(--text-2)}
+.props td{background:var(--surface)}
+#popVn{color:var(--accent);font-weight:600}
+.props+.row{margin-top:var(--s-3)}
+
+.legal{margin:var(--s-5) 0 0;font-size:var(--fs-xs);color:var(--text-2)}
