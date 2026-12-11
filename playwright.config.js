@@ -13,7 +13,6 @@ export default defineConfig({
   workers: 1,   // các bài SW/PWA đổi trạng thái chung của máy chủ thử (giả lập deploy), không chạy song song
   forbidOnly: !!process.env.CI,
   retries: 0,
-  workers: process.env.CI ? 2 : undefined,
   reporter: process.env.CI ? [["list"], ["html", {open: "never"}]] : [["list"]],
   use: {
     baseURL: BASE,
