@@ -34,16 +34,17 @@ export function renderToday(){
  const next=w[3].findIndex((_,i)=>!S.done[key(w,i)]);
  // Thứ tự gắn thuật ngữ: việc, bài tập, đầu ra (mỗi thuật ngữ chỉ gạch lần đầu)
  const tasks=w[3].map((t,i)=>{const on=!!S.done[key(w,i)];
-  return `<li><label class="tk${on?" is-done":""}${i===next?" is-next":""}"><input type="checkbox" data-k="${key(w,i)}"${on?" checked":""}><span class="tk-main"><span class="tk-tag">Việc tiếp theo</span><span class="tk-text">${lnk(t)}</span><span class="sr-only tk-sr">${on?" (đã xong)":""}</span></span></label></li>`}).join("");
+  return `<li><label class="tk${on?" is-done":""}${i===next?" is-next":""}"><span class="tk-no" aria-hidden="true">${w[1]}.${i+1}</span><input type="checkbox" data-k="${key(w,i)}"${on?" checked":""}><span class="tk-main"><span class="tk-tag">Việc tiếp theo</span><span class="tk-text">${lnk(t)}</span><span class="sr-only tk-sr">${on?" (đã xong)":""}</span></span></label></li>`}).join("");
  const np=lnk(w[4]),out=lnk(w[5]);
  $("#today").innerHTML=`
  <div id="tdBanners">${banners()}</div>
- <header class="wk-head">
-  <p class="eyebrow">Giai đoạn ${st[0]} · ${esc(st[1])}</p>
-  <h1 class="wk-title" id="weekTitle" tabindex="-1">Tuần ${w[1]}: ${esc(w[2])}</h1>
-  <div class="wk-nav">${weekBtn(w,-1,"top")}${weekBtn(w,1,"top")}</div>
+ <header class="wk-head tblock">
+  <div class="tb-c tb-stage"><span class="tb-l">Giai đoạn ${st[0]}<span class="sr-only">:</span></span><span class="tb-v">${esc(st[1])}</span></div>
+  <div class="tb-c tb-name"><span class="tb-l" aria-hidden="true">Tên bài</span><h1 class="wk-title" id="weekTitle" tabindex="-1"><span class="sr-only">Tuần ${w[1]}: </span>${esc(w[2])}</h1></div>
+  <div class="tb-c tb-no" aria-hidden="true"><span class="tb-l">Tuần</span><span class="tb-big">${String(w[1]).padStart(2,"0")}</span><span class="tb-of">/ ${String(W.length-1).padStart(2,"0")}</span></div>
+  <div class="tb-c tb-prog prog-row" id="wkProg">${progressHtml(w)}</div>
+  <div class="tb-c tb-nav wk-nav">${weekBtn(w,-1,"top")}${weekBtn(w,1,"top")}</div>
  </header>
- <div class="prog-row" id="wkProg">${progressHtml(w)}</div>
  ${w[1]<=3?`<div class="banner info beg">${icon("info")}<div><p>Mới bắt đầu với Revit? Chạm vào chữ gạch chân chấm để xem nghĩa.</p></div></div>`:""}
  <ul class="tasks" id="tasks">${tasks}</ul>
  <div id="wkDone">${doneCard(w)}</div>

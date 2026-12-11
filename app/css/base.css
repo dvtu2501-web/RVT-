@@ -1,7 +1,11 @@
 /* Reset, kiểu chữ, focus, truy cập */
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top-h) + 16px)}
-body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-md)/1.6 var(--font);overflow-x:clip}
+body{margin:0;background-color:var(--bg);color:var(--text);font:var(--fs-md)/1.6 var(--font);overflow-x:clip;
+ /* Giấy kẻ ô như bàn vẽ: ô lớn 40px, ô nhỏ 8px */
+ background-image:linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+  linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+ background-size:40px 40px,40px 40px,8px 8px,8px 8px;background-attachment:fixed}
 h1,h2,h3,h4{font-family:var(--font-cond);font-weight:700;line-height:1.25;text-wrap:balance;margin:0}
 h1{font-size:var(--fs-2xl);line-height:1.2}
 h2{font-size:var(--fs-xl)}

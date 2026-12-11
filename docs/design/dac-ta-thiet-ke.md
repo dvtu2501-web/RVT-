@@ -118,9 +118,11 @@ Màu: đưa vào `tokens.css`. Đổi tên cho đúng vai trò; bảng ánh xạ
 
 ```css
 :root{
- --bg:#fbfbf9; --surface:#ffffff; --surface-2:#f3f2ee;
- --text:#141414; --text-2:#5d5d58;
- --border:#d9d8d2; --border-strong:#8a8984;      /* viền ô nhập, checkbox */
+ --bg:#eff1ee; --surface:#ffffff; --surface-2:#f2f4f1;   /* nền giấy can hơi lạnh, tờ giấy trắng */
+ --text:#16191d; --text-2:#565c63;
+ --border:#d3d7d2; --border-strong:#858b91;      /* viền ô nhập, checkbox */
+ --ink:#2b3138;                                   /* nét khung tên, khung bảng việc, bảng thống kê */
+ --grid:rgba(31,78,140,.055); --grid-major:rgba(31,78,140,.1);  /* giấy kẻ ô: ô nhỏ 8px, ô lớn 40px */
  --brand:#c8321f;                                 /* CHỈ logo, tem P01/C01, vạch đầu trang */
  --accent:#1f4e8c; --on-accent:#ffffff; --accent-bg:#e8eef7;  /* chọn, nút chính, liên kết, tiến độ */
  --ok:#1f7a45; --ok-bg:#e6f4ec;                   /* việc đã xong, đủ checklist */
@@ -129,10 +131,12 @@ Màu: đưa vào `tokens.css`. Đổi tên cho đúng vai trò; bảng ánh xạ
  --focus:#1f4e8c; --shadow-1:0 1px 2px rgba(20,20,20,.08); --shadow-2:0 8px 24px rgba(20,20,20,.18);
  color-scheme:light}
 :root[data-theme=dark]{ /* và @media (prefers-color-scheme:dark) :root:not([data-theme=light]) */
- --bg:#121313; --surface:#1b1c1c; --surface-2:#242525;
- --text:#ecebe7; --text-2:#a3a29c; --border:#34353a; --border-strong:#6b6c70;
- --brand:#ff6b55; --accent:#8db4ee; --on-accent:#0b1a2e; --accent-bg:#1d2a3d;
- --ok:#4fc283; --ok-bg:#14301f; --warn:#f0b84a; --warn-bg:#33270c;
+/* Tối là bản in xanh (blueprint): nền xanh mực, nét và chữ sáng */
+ --bg:#0e1c2c; --surface:#13263a; --surface-2:#1a3049;
+ --text:#e9eff6; --text-2:#a8b9cc; --border:#2a4361; --border-strong:#5f7a9b;
+ --ink:#9fbbe0; --grid:rgba(159,187,224,.06); --grid-major:rgba(159,187,224,.12);
+ --brand:#ff6b55; --accent:#8db4ee; --on-accent:#0b1a2e; --accent-bg:#1c3657;
+ --ok:#4fc283; --ok-bg:#13352a; --warn:#f0b84a; --warn-bg:#33270c;
  --danger:#ff8a7a; --danger-bg:#3a1d18; --focus:#8db4ee;
  --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 24px rgba(0,0,0,.6); color-scheme:dark}
 ```
@@ -156,13 +160,19 @@ Màu: đưa vào `tokens.css`. Đổi tên cho đúng vai trò; bảng ánh xạ
 Không dùng cỡ lớn hơn 28px (hiện đến 52px). Tiêu đề không cần `text-wrap:balance` quá tay; giữ nó, hợp lệ.
 
 **Khoảng cách** (lưới 4): `--s-1:4 --s-2:8 --s-3:12 --s-4:16 --s-5:24 --s-6:32 --s-7:48`. Lề trang 16 (< 640), 24 (>= 640). Khoảng giữa các việc 0 (dùng đường kẻ), giữa các khối 24.
-**Bo góc:** `--r-1:4px` (checkbox, chip, ô tuần), `--r-2:8px` (nút, ô nhập, thẻ), `--r-3:14px` (tờ kéo, ngăn đè, chỉ bo góc trên/trái), `--r-pill:999px` (chip trạng thái mạng). Góc nhỏ để giữ cảm giác bản vẽ; bỏ bóng cứng lệch 4-6px.
-**Bóng:** thẻ `--shadow-1` hoặc chỉ viền; ngăn đè và tờ kéo `--shadow-2`. Không còn bóng cứng đỏ.
+**Bo góc:** `--r-1:2px` (checkbox, chip), `--r-2:3px` (nút, ô nhập, thẻ), `--r-3:6px` (tờ kéo, ngăn đè, chỉ bo góc trên/trái), `--r-pill:999px` (chip trạng thái mạng). Ô tuần trên Lộ trình vuông góc (tờ giấy). Góc gần vuông để giữ cảm giác bản vẽ.
+**Bóng:** thẻ và khối gập chỉ có viền `--border-strong`, không bóng; ngăn đè và tờ kéo `--shadow-2`.
 **Kích thước chạm:** tối thiểu 44x44 cho mọi thứ bấm được (dòng việc cao >= 44, ô tuần >= 44, nút >= 44, nút chính trên điện thoại 48). Khoảng cách giữa hai mục tiêu bấm >= 8px. Checkbox vẽ 24px nằm trong vùng bấm cả dòng (`<label>` bao cả chữ).
 **Điểm ngắt:** 640, 1100, 1360 (mục 2). Chiều rộng nội dung: `--measure:720px` cho dòng đọc.
 **Chuyển động:** 150-200ms (trượt ngăn, đổi màu); giữ `prefers-reduced-motion` đã có, và tờ kéo/ngăn đè khi reduced-motion thì hiện tức thì.
 
-**Nét bản vẽ giữ lại (nhẹ):** tem P01/C01 viền 2px `--brand` xoay -2 độ trong topbar; đường dẫn kích thước (đường 1px có hai gạch chéo hai đầu, vẽ bằng `::before/::after`) làm vạch chia giữa các khối trong bài; số tuần và mã (WA_, FA_, N1...) dùng Plex Sans Condensed. Bỏ: khung tên 5 ô và lưới ở đầu mọi trang, bóng cứng, chữ 52px.
+**Ngôn ngữ bản vẽ (từ `rrl-v17`, theo yêu cầu "giống kiến trúc hơn"):**
+- Nền trang là giấy kẻ ô (`--grid`, `--grid-major`, cố định theo khung nhìn); topbar, thanh nav, ngăn phụ, thẻ là giấy trắng đặt lên.
+- Đầu màn Hôm nay là **khung tên** (`.tblock`, chỉ ở màn này): ô Giai đoạn, ô Tên bài (h1, có "Tuần N:" ẩn cho trình đọc màn hình), ô số tuần lớn "05 / 27" trên nền ô li (Plex Sans Condensed 84px, 64px ở < 640, `aria-hidden`), hàng tiến độ và nút chuyển tuần. Nét chia ô là nền `--ink` lộ qua khe 1px; khi `forced-colors` thì mỗi ô có viền `CanvasText`.
+- Danh sách việc là **bảng thống kê**: khung 1.5px `--ink`, dòng chia `--border`, cột số hiệu "5.1, 5.2..." (`aria-hidden`).
+- Thẻ Ôn tập có **tam giác sửa đổi** (revision) viền `--accent`.
+- Lộ trình: đầu giai đoạn là **đường level** (đầu level tròn chia bốn góc tô xen kẽ + nét đứt ngang); ô tuần là **tờ bản vẽ thu nhỏ** (khung trong 1px cách mép 3px, tên ở trên, số tờ T5 góc phải dưới); bảng "7 ngày qua" kẻ ô chung như bảng biểu.
+- Giữ: tem P01/C01 viền 2px `--brand` xoay -2 độ; đường dẫn kích thước làm vạch chia; số và mã dùng Plex Sans Condensed. Nhãn nhỏ viết câu thường (không viết hoa toàn bộ).
 
 **Ánh xạ từ biến cũ:** `--paper`->`--surface`, `--ink`->`--text`, `--mute`->`--text-2`, `--line`->`--border`, `--grid`->`--surface-2`, `--ok`/`--okbg`->`--ok`/`--ok-bg`. `--red` tách theo ngữ cảnh: tem/logo -> `--brand`; chọn, liên kết, `.term`, `.code`, `.nref`, tiến độ -> `--accent`; "Xóa tiến độ" -> `--danger`. `--redbg` dùng để làm nổi dòng nguồn N* và ô thuật ngữ `.flash` -> đổi thành `--accent-bg`. Mã BEP `.code` hiện màu đỏ: đổi thành `--accent` (đỏ dễ bị đọc là lỗi).
 
@@ -237,16 +247,17 @@ Hiện danh sách phím tắt trong Cài đặt > mục "Phím tắt" (chỉ ch�
 
 | Cặp (chữ trên nền) | Sáng | Tối |
 |---|---|---|
-| `--text` / `--surface` | #141414 trên #fff: 18.4 | #ecebe7 trên #1b1c1c: ~14 |
-| `--text-2` / `--surface` | #5d5d58 trên #fff: 6.6 (trên `--bg`: 6.4) | #a3a29c trên #1b1c1c: 6.7 |
-| `--accent` / `--surface` (liên kết, thuật ngữ) | #1f4e8c: 8.3 | #8db4ee: 8.1 |
-| `--on-accent` / `--accent` (nút chính) | #fff trên #1f4e8c: 8.3 | #0b1a2e trên #8db4ee: ~8.2 |
-| `--accent` / `--accent-bg` | 7.1 | ~6.5 |
-| `--ok` / `--surface` | #1f7a45: 5.3 | #4fc283: ~8 |
-| `--warn` / `--warn-bg` | #8a5a00 trên #fdf1d6: 5.2 (trên trắng 5.9) | #f0b84a trên #1b1c1c: ~9.8 |
-| `--danger` / `--danger-bg` | #a8200d trên #fbe9e5: 6.3 (trên trắng 7.3) | #ff8a7a trên #1b1c1c: 7.5 |
-| `--brand` / `--surface` (tem, logo) | #c8321f: 5.3 | #ff6b55: 6.1 |
-| Viền thành phần: `--border-strong` / `--surface` | #8a8984: 3.5 | #6b6c70: 3.3 |
+| `--text` / `--surface` | #16191d trên #fff: 17.6 | #e9eff6 trên #13263a: 13.3 |
+| `--text-2` / `--surface` | #565c63 trên #fff: 6.8 (trên `--bg`: 6.0; trên `--bg` có lưới, trường hợp xấu nhất: 4.7) | #a8b9cc trên #13263a: 7.7 (trên `--bg`: 8.6; có lưới: 6.0) |
+| `--accent` / `--surface` (liên kết, thuật ngữ, số tuần) | #1f4e8c: 8.3 | #8db4ee: 7.2 |
+| `--on-accent` / `--accent` (nút chính) | #fff trên #1f4e8c: 8.3 | #0b1a2e trên #8db4ee: 8.2 |
+| `--accent` / `--accent-bg` | 7.1 | 5.8 |
+| `--ok` / `--surface` | #1f7a45: 5.3 | #4fc283: 6.9 |
+| `--warn` / `--warn-bg` | #8a5a00 trên #fdf1d6: 5.3 | #f0b84a trên #13263a: 8.5 |
+| `--danger` / `--danger-bg` | #a8200d trên #fbe9e5: 6.2 | #ff8a7a trên #13263a: 6.7 |
+| `--brand` / `--surface` (tem, logo) | #c8321f: 5.3 | #ff6b55: 5.5 |
+| Nét `--ink` / `--surface` (khung tên, khung bảng) | #2b3138: 13.1 | #9fbbe0: 7.8 |
+| Viền thành phần: `--border-strong` / `--surface` | #858b91: 3.4 (trên `--bg`: 3.0) | #5f7a9b: 3.5 (trên `--bg`: 3.9) |
 
 Phát hiện từ giá trị hiện tại: `--ok:#1f8a4c` trên trắng chỉ ~4.4, trượt cho chữ thường, nên đổi sang `#1f7a45`. `--line:#d9d8d2` trên trắng chỉ ~1.4, không đủ cho viền ô nhập, nên tách `--border-strong`. Các số "~" là ước lượng tay; qa-tester phải đo lại bằng công cụ (Chrome DevTools hoặc WebAIM Contrast Checker) và sửa token nếu lệch dưới ngưỡng. Mọi trạng thái hover/active/disabled phải đo lại sau khi viết CSS.
 
@@ -258,7 +269,7 @@ CSS tách theo lớp, nạp tuần tự bằng `<link>` (GitHub Pages dùng HTTP
 
 JS tách bằng ES module (`<script type="module" src="js/main.js">`, hợp `script-src 'self'`, không cần build; `data.js`, `gloss.js` vẫn là script thường nạp trước và đặt `window.RRL_*` như hiện nay): `js/state.js` (S, SET, persist, merge, `setVal`, tính tiến độ), `js/net.js` (chip mạng), `js/router.js` (hash, tương thích cũ), `js/ui-shell.js` (nav, topbar, panel, tờ kéo, focus), `js/today.js`, `js/map.js`, `js/lookup.js`, `js/bep.js`, `js/law.js`, `js/release.js`, `js/settings.js`, `js/tutor.js` (hỏi, quiz, thuật ngữ trong panel), `js/reminder.js`, `js/learn.js` (Leitner, thống kê 7 ngày), `js/review.js` (màn Ôn tập, thẻ Ôn tập), `js/search.js` (tìm bài học), `js/main.js`. Mỗi tệp dưới ~300 dòng, tách phần "tính toán" khỏi phần "vẽ HTML" để dễ thử. Đường dẫn thư mục con cần có trong `SHELL`. Nếu frontend-ui muốn tránh module (ví dụ trình duyệt cũ), dùng IIFE gắn `window.RRL` theo thứ tự `<script defer>`; cả hai đều hợp lệ, chỉ cần nhất quán.
 
-**Bắt buộc khi thêm tệp:** sửa `SHELL` trong `sw.js` (nếu thiếu một tệp thì `cache.addAll` thất bại và app không cài được offline) và tăng `VER` (hiện `rrl-v16`); CSP (thẻ meta trong `index.html`) giữ nguyên nếu không thêm nguồn mới. Không đưa `style` hoặc `script` nội tuyến vào HTML (CSP chặn cả hai; dùng class và tệp riêng). Trước khi tăng `VER` cần nhớ `sw.js` có `Cache-Control: no-cache` nên cập nhật sẽ đến người dùng ở lần mở sau.
+**Bắt buộc khi thêm tệp:** sửa `SHELL` trong `sw.js` (nếu thiếu một tệp thì `cache.addAll` thất bại và app không cài được offline) và tăng `VER` (hiện `rrl-v17`); CSP (thẻ meta trong `index.html`) giữ nguyên nếu không thêm nguồn mới. Không đưa `style` hoặc `script` nội tuyến vào HTML (CSP chặn cả hai; dùng class và tệp riêng). Trước khi tăng `VER` cần nhớ `sw.js` có `Cache-Control: no-cache` nên cập nhật sẽ đến người dùng ở lần mở sau.
 
 ### Danh sách việc theo thứ tự
 1. **qa-tester (song song, trước khi sửa):** chụp ảnh/ghi hành vi hiện tại ở 360, 900, 1300 (sáng, tối); lập bảng kiểm hồi quy từ mục 1 (dữ liệu, nhắc học, export/import, offline, CSP không báo lỗi console).

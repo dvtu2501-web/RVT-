@@ -33,7 +33,7 @@ test.describe("offline và nâng cấp service worker", () => {
     await page.goto("./");
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
     await page.evaluate(() => caches.open("rrl-v0-cu").then(c => c.put("x", new Response("x"))));
-    expect(await page.evaluate(() => caches.keys())).toEqual(expect.arrayContaining(["rrl-v16", "rrl-v0-cu"]));
+    expect(await page.evaluate(() => caches.keys())).toEqual(expect.arrayContaining(["rrl-v17", "rrl-v0-cu"]));
 
     // Giả lập lần deploy mới: máy chủ trả sw.js đổi VER và index.html thêm thẻ meta x-deploy (xem tests/server.js)
     const origin = new URL(page.url()).origin;
@@ -42,7 +42,7 @@ test.describe("offline và nâng cấp service worker", () => {
     await expect.poll(() => page.evaluate(() => caches.keys()), {timeout: 15000}).toEqual(expect.arrayContaining(["rrl-v99"]));
     // Kích hoạt xong thì cache cũ bị xoá, cache meta/phông được giữ
     await expect.poll(() => page.evaluate(() => caches.keys())).toEqual(expect.arrayContaining(["rrl-v99", "rrl-meta"]));
-    await expect.poll(() => page.evaluate(() => caches.keys())).not.toContain("rrl-v16");
+    await expect.poll(() => page.evaluate(() => caches.keys())).not.toContain("rrl-v17");
     expect(await page.evaluate(() => caches.keys())).not.toContain("rrl-v0-cu");
     // SW mới tự kích hoạt (skipWaiting + clients.claim) và kiểm soát trang
     await expect.poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.active?.scriptURL + "|" + !!r.waiting))).toMatch(/sw\.js\|false$/);

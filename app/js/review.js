@@ -5,11 +5,13 @@ import {INT,recordAnswer,dueList,quizN,nextDue,fmtDay} from "./learn.js";
 import {openPanel} from "./ui-shell.js";
 
 /* Thẻ nhỏ trên Hôm nay; chưa lưu câu nào thì không hiện */
+// Tam giác sửa đổi (revision) như trên bản vẽ
+const TRI='<svg class="rv-tri" viewBox="0 0 18 16" aria-hidden="true"><path d="M9 1.5 16.5 14.5h-15z"/></svg>';
 export function reviewCard(){
  if(!quizN())return "";
  const n=dueList().length;
- return n?`<section class="rv-card is-due" aria-labelledby="rvH"><div class="rv-body"><h2 class="rv-h" id="rvH">Ôn tập</h2><p><b>${n}</b> câu trắc nghiệm cần ôn hôm nay.</p></div><a class="btn btn-pri" href="#on-tap">Ôn ngay</a></section>`
- :`<section class="rv-card" aria-labelledby="rvH"><div class="rv-body"><h2 class="rv-h" id="rvH">Ôn tập</h2><p class="hint">Hôm nay không có câu nào cần ôn. Câu kế tiếp đến hạn ngày ${fmtDay(nextDue())}.</p></div></section>`;
+ return n?`<section class="rv-card is-due" aria-labelledby="rvH"><div class="rv-body"><h2 class="rv-h" id="rvH">${TRI}Ôn tập</h2><p><b>${n}</b> câu trắc nghiệm cần ôn hôm nay.</p></div><a class="btn btn-pri" href="#on-tap">Ôn ngay</a></section>`
+ :`<section class="rv-card" aria-labelledby="rvH"><div class="rv-body"><h2 class="rv-h" id="rvH">${TRI}Ôn tập</h2><p class="hint">Hôm nay không có câu nào cần ôn. Câu kế tiếp đến hạn ngày ${fmtDay(nextDue())}.</p></div></section>`;
 }
 
 let ses=null;   // lượt ôn: danh sách mã chốt lúc mở màn, vị trí, số câu đúng
