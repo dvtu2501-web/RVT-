@@ -32,10 +32,58 @@ test("không có khóa: hiện hướng dẫn và không gửi request nào", as
   await page.context().route("https://api.anthropic.com/**", r => { calls.push(r.request().method()); r.abort(); });
   await page.goto("./");
   await openTutorAndAsk(page);
-  await expect(page.locator("#ansBox")).toContainText("Gia sư cần khóa API");
+  await expect(page.locator("#ansBox")).toContainText("Gia sư trong app cần khóa API");
   await expect(page.locator("#ansBox a[href='#cai-dat']")).toBeVisible();
   await page.waitForTimeout(300);
   expect(calls).toEqual([]);
+});
+
+const qOf = href => { const u = new URL(href); return u.origin + u.pathname + "|" + u.searchParams.get("q"); };
+
+test("không có khóa: link hỏi Claude của tôi mở claude.ai với câu hỏi và bối cảnh điền sẵn, không kèm mã BEP", async ({page}) => {
+  await seed(page, {"rrl-bep": {"ZZBEPBIMAT": "mã nội bộ"}});
+  await openTutorAndAsk(page, "Level với Grid khác nhau thế nào?");
+  const a = page.locator("#ansBox a[data-ext]");
+  await expect(a).toBeVisible();
+  await expect(a).toHaveAttribute("target", "_blank");
+  await expect(a).toHaveAttribute("rel", /noopener/);
+  const [base, q] = qOf(await a.getAttribute("href")).split("|");
+  expect(base).toBe("https://claude.ai/new");
+  expect(q).toContain("Câu hỏi của học viên: Level với Grid khác nhau thế nào?");
+  expect(q).toContain("Bối cảnh bài học:");
+  expect(q).toContain("Bài tập NP01");
+  expect(q).toContain("Bạn là gia sư Revit 2027");
+  expect(q).not.toContain("ZZBEPBIMAT");
+  expect(q).not.toContain("Không dùng ký hiệu #");   // claude.ai hiển thị được markdown
+  expect(q.length).toBeLessThan(14000);             // claude.ai cắt phần điền sẵn dài hơn khoảng 14.000 ký tự
+});
+
+test("không có khóa: Tạo trắc nghiệm đưa link claude.ai hỏi từng câu", async ({page}) => {
+  await seed(page, {});
+  if (!(await page.locator("#ask").isVisible())) await page.locator("#askTop, #fab").filter({visible: true}).first().click();
+  await page.locator("#quizBtn").click();
+  const q = qOf(await page.locator("#quizBox a[data-ext]").getAttribute("href")).split("|")[1];
+  expect(q).toContain("Soạn 3 câu hỏi trắc nghiệm");
+  expect(q).toContain("Hỏi tôi từng câu một");
+});
+
+test("link Hỏi Claude của tôi dưới ô hỏi: lấy câu đang gõ; ô trống thì nhắc gõ trước, không mở tab", async ({page}) => {
+  await seed(page, {});
+  await page.context().route("https://claude.ai/**", r => r.fulfill({status: 200, contentType: "text/html", body: "<title>claude giả</title>"}));
+  if (!(await page.locator("#ask").isVisible())) await page.locator("#askTop, #fab").filter({visible: true}).first().click();
+  let popups = 0;
+  page.context().on("page", () => popups++);
+  await page.locator("#extLink").click();
+  await expect(page.locator("#ansBox")).toContainText("Gõ câu hỏi");
+  await expect(page.locator("#ask")).toBeFocused();
+  await page.waitForTimeout(300);
+  expect(popups).toBe(0);
+  await page.locator("#ask").fill("Sheet là gì?");
+  const [tab] = await Promise.all([page.context().waitForEvent("page"), page.locator("#extLink").click()]);
+  await tab.waitForLoadState();
+  const q = qOf(tab.url()).split("|")[1];
+  expect(q).toContain("Câu hỏi của học viên: Sheet là gì?");
+  await tab.close();
 });
 
 test("có khóa giả: câu trả lời truyền luồng hiện ra; header x-api-key đúng, không có Referer", async ({page}) => {

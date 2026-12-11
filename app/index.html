@@ -5,8 +5,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://api.anthropic.com; manifest-src 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Revit Residence Lab</title>
+<title>Revit Residence Lab · Tự học Revit 2027 trong 28 tuần</title>
 <meta name="description" content="Tự học Revit 2027 trong 28 tuần để triển khai hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ.">
+<link rel="canonical" href="https://dvtu2501-web.github.io/RVT-/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Revit Residence Lab">
+<meta property="og:title" content="Revit Residence Lab · Tự học Revit 2027 trong 28 tuần">
+<meta property="og:description" content="Tự học Revit 2027 trong 28 tuần để triển khai hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ.">
+<meta property="og:url" content="https://dvtu2501-web.github.io/RVT-/">
+<meta property="og:image" content="https://dvtu2501-web.github.io/RVT-/screenshots/hom-nay-wide.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Màn hình Hôm nay của Revit Residence Lab">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7d0a0c">
 <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -68,6 +80,12 @@
   </header>
 
   <main id="main" tabindex="-1">
+
+   <noscript>
+    <h1>Revit Residence Lab: tự học Revit 2027 trong 28 tuần</h1>
+    <p>Tự học Revit 2027 trong 28 tuần để triển khai hồ sơ thiết kế bản vẽ thi công nhà ở riêng lẻ. Lộ trình theo tuần, ôn tập, tra cứu thuật ngữ, mã BEP và quy định pháp lý.</p>
+    <p>App cần bật JavaScript để chạy.</p>
+   </noscript>
 
    <section class="view" id="v-hom-nay" hidden><div id="today"></div></section>
 
@@ -230,7 +248,7 @@
     <label class="sr-only" for="ask">Câu hỏi cho gia sư</label>
     <textarea id="ask" maxlength="1500" rows="2" placeholder="Ví dụ: vì sao tường của tôi không join với sàn?"></textarea>
     <div class="row"><button type="submit" class="btn btn-pri" id="askBtn">Hỏi</button><button type="button" class="btn" id="quizBtn">Tạo 3 câu trắc nghiệm</button><button type="button" class="btn" id="stopBtn" hidden>Dừng</button></div>
-    <p class="hint">Ctrl+Enter để gửi.</p>
+    <p class="hint">Ctrl+Enter để gửi. Không có khóa API? <a id="extLink" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Hỏi Claude của tôi</a> trên claude.ai, dùng tài khoản của bạn.</p>
    </form>
   </div>
 

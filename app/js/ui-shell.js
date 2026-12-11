@@ -18,7 +18,7 @@ export function setView(view){
  // Màn Hôm nay có h1 riêng là tên tuần; các màn khác lấy tên màn làm h1
  if(view==="hom-nay")t.removeAttribute("role");else t.setAttribute("role","heading");
  if(view!=="hom-nay")t.setAttribute("aria-level","1");else t.removeAttribute("aria-level");
- document.title=(view==="hom-nay"?"":VIEWS[view]+" · ")+"Revit Residence Lab";
+ document.title=view==="hom-nay"?"Revit Residence Lab · Tự học Revit 2027 trong 28 tuần":VIEWS[view]+" · Revit Residence Lab";
 }
 export function paintChrome(){
  const p=pct()+"%";$("#progChip").textContent=p;$("#progChip").setAttribute("aria-label","Tiến độ tổng "+p);
