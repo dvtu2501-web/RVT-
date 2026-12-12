@@ -1,7 +1,7 @@
 /* Service worker: chạy offline và nhắc học hằng ngày. Mọi đường dẫn là tương đối (app chạy dưới /<tên-repo>/ trên GitHub Pages). */
-const VER="rrl-v19";
-const SHELL=["./","index.html","css/tokens.css","css/base.css","css/layout.css","css/components.css","css/screens.css","gloss.js","data.js","js/bep.js","js/browser.js","js/install.js","js/learn.js","js/law.js","js/lookup.js","js/main.js","js/map.js","js/net.js","js/release.js","js/reminder.js","js/ribbon.js","js/review.js","js/router.js","js/search.js","js/settings.js","js/state.js","js/terms.js","js/today.js","js/tutor.js","js/ui-shell.js","js/usage.js","js/util.js","manifest.json","logo.svg","logo-180.png","logo-192.png","logo-512.png","logo-512-maskable.png","logo-wordmark.png"];
-const META="rrl-meta",META_URL=new URL("__rrl_meta__",self.registration.scope).href,FONTS="rrl-fonts";   // META và FONTS giữ qua mọi lần nâng cấp
+const VER="rrl-v20";
+const SHELL=["./","index.html","css/tokens.css","css/base.css","css/layout.css","css/components.css","css/screens.css","gloss.js","data.js","guide.js","js/bep.js","js/browser.js","js/install.js","js/learn.js","js/law.js","js/lookup.js","js/main.js","js/map.js","js/net.js","js/release.js","js/reminder.js","js/ribbon.js","js/review.js","js/router.js","js/search.js","js/settings.js","js/state.js","js/terms.js","js/today.js","js/tutor.js","js/ui-shell.js","js/usage.js","js/util.js","manifest.json","logo.svg","logo-180.png","logo-192.png","logo-512.png","logo-512-maskable.png","logo-wordmark.png"];
+const META="rrl-meta",META_URL=new URL("__rrl_meta__",self.registration.scope).href,FONTS="rrl-fonts",IMG="rrl-img",IMG_MAX=60;   // META, FONTS và IMG giữ qua mọi lần nâng cấp
 /* Chỉ đúng hai máy chủ phông của Google được lưu cache (khớp nguyên tên, không khớp đuôi) */
 const FONT_HOSTS=new Set(["fonts.googleapis.com","fonts.gstatic.com"]);
 /* Phản hồi đã qua chuyển hướng (máy chủ tĩnh đổi /index.html thành /) không dùng được cho điều hướng: dựng lại bản sạch */
@@ -11,7 +11,7 @@ self.addEventListener("install",e=>{e.waitUntil(caches.open(VER).then(async c=>{
  // Lưu từng tệp (bỏ cờ redirected); "./" và "index.html" đều có bản trang chính để dùng khi offline
  await Promise.all(SHELL.map(async u=>{const res=await fetch(u,{cache:"reload"});if(!res.ok)throw new Error("precache "+u+" "+res.status);await c.put(u,await clean(res))}));
 }).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER&&k!==META&&k!==FONTS&&k.startsWith("rrl-")).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER&&k!==META&&k!==FONTS&&k!==IMG&&k.startsWith("rrl-")).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 
 self.addEventListener("fetch",e=>{
  const r=e.request,u=new URL(r.url);
@@ -31,6 +31,26 @@ self.addEventListener("fetch",e=>{
      if(isHome&&good(res))c.put("./",res.clone());
      return res;
     }catch(err){return (isHome&&(await c.match("./")||await c.match("index.html")))||new Response("Đang offline.",{status:503,headers:{"content-type":"text/plain; charset=utf-8"}})}
+   }));
+   return;
+  }
+  // Ảnh Hướng dẫn (img/): không precache; lưu khi người dùng xem, tối đa IMG_MAX ảnh, bỏ ảnh cũ nhất.
+  // Có bản lưu thì trả ngay và tải lại nền (ảnh thay cùng tên vẫn tới người dùng ở lần xem sau).
+  if(u.pathname.startsWith(new URL("img/",self.registration.scope).pathname)){
+   e.respondWith(caches.open(IMG).then(async c=>{
+    const hit=await c.match(r.url);
+    const net=fetch(r).then(async res=>{
+     if(good(res)){
+      try{
+       await c.put(r.url,res.clone());
+       const ks=await c.keys();   // keys() theo thứ tự thêm vào: xóa từ đầu
+       await Promise.all(ks.slice(0,Math.max(0,ks.length-IMG_MAX)).map(k=>c.delete(k)));
+      }catch(err){/* hết dung lượng: vẫn trả ảnh đã tải */}
+     }
+     return res;
+    }).catch(()=>null);
+    e.waitUntil(net);
+    return hit||(await net)||Response.error();
    }));
    return;
   }

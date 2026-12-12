@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" width="800" height="380" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<title>Cốt kép: FFL hoàn thiện và SFL kết cấu</title>
+<defs>
+ <pattern id="be" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V10" stroke="#7d858f" stroke-width="1"/></pattern>
+</defs>
+<rect width="800" height="380" fill="#fbfcfb"/>
+<text x="24" y="36" font-size="17" font-weight="600" fill="#1b1f24">Mặt cắt sàn tầng 2 (ví dụ)</text>
+<rect x="80" y="120" width="440" height="22" fill="#e6e9ec" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="300" y="136" font-size="13" text-anchor="middle" fill="#1b1f24">Gạch lát + vữa lót · 50 mm</text>
+<rect x="80" y="142" width="440" height="66" fill="url(#be)" stroke="#1b1f24" stroke-width="1.5"/>
+<rect x="230" y="162" width="140" height="26" fill="#fbfcfb"/>
+<text x="300" y="180" font-size="13" text-anchor="middle" fill="#1b1f24">Sàn BTCT</text>
+<g stroke-width="1.5">
+ <path d="M60 120 H560" stroke="#1f4e8c" stroke-dasharray="8 4"/>
+ <path d="M60 142 H560" stroke="#1b6430" stroke-dasharray="8 4"/>
+</g>
+<g font-size="15">
+ <path d="M572 120 l10 -10 h10 M572 120 l-8 -8" fill="none" stroke="#1f4e8c" stroke-width="1.5"/>
+ <text x="598" y="106" fill="#1f4e8c" font-weight="600">L02 · FFL +3.600</text>
+ <text x="598" y="126" font-size="12" fill="#4f5660">cốt hoàn thiện = Level trong Revit</text>
+ <path d="M572 142 l10 10 h10" fill="none" stroke="#1b6430" stroke-width="1.5"/>
+ <text x="598" y="158" fill="#1b6430" font-weight="600">SFL +3.550</text>
+ <text x="598" y="176" font-size="12" fill="#4f5660">cốt kết cấu, thấp hơn 50–70 mm</text>
+</g>
+<g stroke="#1b1f24" stroke-width="1">
+ <path d="M40 120 V142 M34 120 H46 M34 142 H46"/>
+</g>
+<text x="30" y="136" font-size="12" text-anchor="end" fill="#1b1f24">50</text>
+<rect x="24" y="252" width="752" height="104" fill="#ffffff" stroke="#7d858f"/>
+<g font-size="14" fill="#1b1f24">
+ <text x="40" y="278"><tspan font-weight="600">Level</tspan> trong Revit đặt theo FFL (mặt sàn hoàn thiện).</text>
+ <text x="40" y="302"><tspan font-weight="600">Sàn kết cấu</tspan> đặt Height Offset From Level âm, ví dụ −50, hoặc dùng sàn nhiều lớp.</text>
+ <text x="40" y="326">Khu WC, logia hạ cốt thêm để chống tràn nước (xem tuần 5).</text>
+ <text x="40" y="346" font-size="12" fill="#4f5660">Số liệu theo BEP tr.31 của giáo trình; dự án thật theo hồ sơ kết cấu.</text>
+</g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" width="800" height="440" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<title>Category, Family, Type, Instance trong Revit</title>
+<rect width="800" height="440" fill="#fbfcfb"/>
+<g font-size="13" fill="#4f5660">
+ <text x="24" y="52">CATEGORY</text><text x="24" y="136">FAMILY</text><text x="24" y="226">TYPE</text><text x="24" y="328">INSTANCE</text>
+</g>
+<g transform="translate(40 0)">
+<g fill="none" stroke="#7d858f" stroke-width="1.5">
+ <path d="M400 76 V104 M400 156 V172 H220 V196 M400 172 H580 V196"/>
+ <path d="M220 248 V272 H120 V296 M220 272 H220 V296 M220 272 H320 V296 M580 248 V272 H500 V296 M580 272 H660 V296"/>
+</g>
+<g stroke="#1b1f24" stroke-width="1.5">
+ <rect x="300" y="28" width="200" height="48" fill="#e3ebf6"/>
+ <rect x="270" y="104" width="260" height="52" fill="#ffffff"/>
+ <rect x="130" y="196" width="180" height="52" fill="#ffffff"/>
+ <rect x="490" y="196" width="180" height="52" fill="#ffffff"/>
+ <g fill="#dcefe0"><rect x="80" y="296" width="80" height="40"/><rect x="180" y="296" width="80" height="40"/><rect x="280" y="296" width="80" height="40"/><rect x="460" y="296" width="80" height="40"/><rect x="620" y="296" width="80" height="40"/></g>
+</g>
+<g text-anchor="middle" fill="#1b1f24">
+ <text x="400" y="58" font-size="17" font-weight="600">Doors (Cửa đi)</text>
+ <text x="400" y="127" font-size="16" font-weight="600">Cửa đi 1 cánh</text><text x="400" y="146" font-size="12" fill="#4f5660">Loadable family, file .rfa</text>
+ <text x="220" y="219" font-size="15" font-weight="600">800 × 2200</text><text x="220" y="238" font-size="12" fill="#4f5660">Type Properties</text>
+ <text x="580" y="219" font-size="15" font-weight="600">900 × 2200</text><text x="580" y="238" font-size="12" fill="#4f5660">Type Properties</text>
+ <g font-size="14" font-weight="600"><text x="120" y="321">D01</text><text x="220" y="321">D02</text><text x="320" y="321">D03</text><text x="500" y="321">D04</text><text x="660" y="321">D05</text></g>
+</g>
+</g>
+<g font-size="14" fill="#1b1f24">
+ <rect x="24" y="364" width="752" height="56" fill="#ffffff" stroke="#7d858f"/>
+ <text x="40" y="387"><tspan font-weight="600">Sửa Type</tspan> (Edit Type): D01, D02, D03 cùng đổi theo.</text>
+ <text x="40" y="408"><tspan font-weight="600">Sửa Instance</tspan> (bảng Properties): chỉ cái đang chọn đổi.</text>
+</g>
+</svg>

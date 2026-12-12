@@ -6,6 +6,7 @@ export let swReg=null;
 /* Lỗi do mạng hoặc quá hạn (không phải máy chủ báo lỗi) */
 export const isNetErr=e=>e instanceof TypeError||(e&&(e.name==="TimeoutError"||e.name==="AbortError"));
 
+export const isOnline=()=>navigator.onLine;
 let lastOnline=true;
 export function paintNet(){
  const on=navigator.onLine,n=$("#net"),live=$("#netLive");

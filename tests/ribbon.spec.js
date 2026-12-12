@@ -49,7 +49,7 @@ test("Gọn, Vừa, Đủ gập và mở các khối bài, có aria-pressed và 
   await btn("Đủ").focus();
   await page.keyboard.press("Enter");
   await expect(btn("Đủ")).toHaveAttribute("aria-pressed", "true");
-  expect(await open()).toBe(3);
+  expect(await open()).toBe(4);
   await btn("Gọn").click();
   expect(await open()).toBe(0);
   await expect(btn("Gọn")).toHaveAttribute("aria-pressed", "true");
@@ -58,8 +58,8 @@ test("Gọn, Vừa, Đủ gập và mở các khối bài, có aria-pressed và 
   await expect(btn("Gọn")).toHaveAttribute("aria-pressed", "true");
   expect(await open()).toBe(0);
   await page.locator("[data-act=rb-fold]").click();
-  expect(await open()).toBe(3);
-  // Tự mở một khối thì mức đang chọn không còn khớp
+  expect(await open()).toBe(4);
+  // (4 khối: việc có thêm Hướng dẫn) Tự mở một khối thì mức đang chọn không còn khớp
   await btn("Gọn").click();
   await page.locator("#today details.fold > summary").first().click();
   await expect(btn("Gọn")).toHaveAttribute("aria-pressed", "false");

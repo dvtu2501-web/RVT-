@@ -4,6 +4,7 @@ import {S,SET,saveSet,W,STAGES,setVal,wDone,streak,flags} from "./state.js";
 import {makeLinker} from "./terms.js";
 import {installOffered,promptInstall,dismissInstall} from "./install.js";
 import {reviewCard} from "./review.js";
+import {isOnline} from "./net.js";
 
 const key=(w,i)=>w[1]+"-"+i;
 /* Mức chi tiết của bài: Gọn = gập hết các khối, Vừa = mặc định (mở khối đáng mở), Đủ = mở hết */
@@ -33,6 +34,26 @@ function doneCard(w){
  const last=w[1]===W.length-1;
  return `<div class="banner ok">${icon("check")}<div><p>${last?`Xong tuần ${w[1]}. Kiểm tra mục Đầu ra, rồi sang mục <a href="#phat-hanh">Phát hành</a>.`:`Xong tuần ${w[1]}. Kiểm tra mục Đầu ra rồi sang tuần ${w[1]+1}.`}</p>${last?"":`<div class="row"><button type="button" class="btn btn-pri" data-act="next">Sang tuần ${w[1]+1}</button></div>`}</div></div>`;
 }
+/* Hướng dẫn kèm tuần (guide.js). Mỗi dòng có nhãn chữ + icon, không dựa vào màu. */
+const TIP={loi:["warn","Lỗi hay gặp"],meo:["tip","Mẹo"],kt:["check","Kiểm tra"]};
+const FIG_SRC={"tu-ve":"Sơ đồ: Revit Residence Lab","tu-chup":"Ảnh: bạn tự chụp"};
+const safeImg=s=>typeof s==="string"&&/^img\/[\w.\/-]+$/.test(s)&&!s.includes("..");
+const safeUrl=s=>typeof s==="string"&&/^https:\/\//.test(s);
+const EXT=` target="_blank" rel="noopener noreferrer"`;
+export const guideOf=w=>{const g=(window.RRL_GUIDE||{})[w[1]];return g&&((g.tips||[]).length||(g.figs||[]).length||(g.vids||[]).length)?g:null};
+function figHtml(f){
+ if(!f||!safeImg(f.src))return "";
+ let src;
+ if(f.by==="autodesk")src=safeUrl(f.from)?`Ảnh: Autodesk Revit Help · CC BY-NC-SA 3.0 · <a href="${esc(f.from)}"${EXT}>Trang gốc<span class="sr-only"> (mở tab mới)</span></a>`:"Ảnh: Autodesk Revit Help · CC BY-NC-SA 3.0";
+ else src=esc(FIG_SRC[f.by]||"");
+ return `<figure class="gfig"><a class="gfig-a" href="${esc(f.src)}"${EXT} aria-label="Mở ảnh gốc: ${esc(f.alt||"")} (tab mới)"><img src="${esc(f.src)}" width="${+f.w||0}" height="${+f.h||0}" alt="${esc(f.alt||"")}" loading="lazy" decoding="async"></a><figcaption><span class="gfig-cap">${esc(f.cap||"")}</span>${src?`<span class="gfig-src">${src}</span>`:""}<span class="gfig-zoom" aria-hidden="true">Bấm ảnh để xem cỡ lớn</span></figcaption></figure>`;
+}
+function guideHtml(g,lnk,open,def){
+ const tips=(g.tips||[]).filter(t=>TIP[t[0]]).map(([k,txt])=>`<li class="gtip gtip-${k}"><span class="gtip-l">${icon(TIP[k][0],"ic-sm")}<span>${TIP[k][1]}<span class="sr-only">:</span></span></span><span class="gtip-t">${lnk(txt)}</span></li>`).join("");
+ const figs=(g.figs||[]).map(figHtml).join("");
+ const vids=(g.vids||[]).filter(v=>v&&safeUrl(v.url)).map(v=>`<li><a class="gvid" href="${esc(v.url)}"${EXT}>${icon("ext","ic-sm")}<span class="gvid-m"><span class="gvid-t">${esc(v.t)}<span class="sr-only"> (mở tab mới)</span></span><span class="gvid-c">${esc(v.ch||"")}</span></span><span class="gvid-n">cần mạng</span></a></li>`).join("");
+ return `<details class="fold" id="guide" data-def="${def?1:0}"${open?" open":""}><summary>Hướng dẫn</summary><div class="fold-body">${tips?`<ul class="gtips">${tips}</ul>`:""}${figs?`<div class="gfigs">${figs}</div>`:""}${vids?`<h2 class="gh">Video tham khảo</h2><p class="hint gvid-off" id="gvidOff"${isOnline()?" hidden":""}>Đang không có mạng: cần có mạng mới xem được video.</p><ul class="gvids">${vids}</ul>`:""}</div></details>`;
+}
 const progressHtml=w=>{
  const d=wDone(w),n=w[3].length,s=streak();
  return `<div class="progress" role="progressbar" aria-label="Tiến độ tuần ${w[1]}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}" aria-valuetext="${d} trên ${n} việc"><i data-pct="${d/n*100}"></i></div>
@@ -47,7 +68,7 @@ export function renderToday(){
  // Thứ tự gắn thuật ngữ: việc, bài tập, đầu ra (mỗi thuật ngữ chỉ gạch lần đầu)
  const tasks=w[3].map((t,i)=>{const on=!!S.done[key(w,i)];
   return `<li><label class="tk${on?" is-done":""}${i===next?" is-next":""}"><span class="tk-no" aria-hidden="true">${w[1]}.${i+1}</span><input type="checkbox" data-k="${key(w,i)}"${on?" checked":""}><span class="tk-main"><span class="tk-tag">Việc tiếp theo</span><span class="tk-text">${lnk(t)}</span><span class="sr-only tk-sr">${on?" (đã xong)":""}</span></span></label></li>`}).join("");
- const np=lnk(w[4]),out=lnk(w[5]);
+ const np=lnk(w[4]),out=lnk(w[5]),g=guideOf(w);
  $("#today").innerHTML=`
  <div id="tdBanners">${banners()}</div>
  <header class="wk-head tblock">
@@ -59,6 +80,7 @@ export function renderToday(){
  </header>
  ${w[1]<=3?`<div class="banner info beg">${icon("info")}<div><p>Mới bắt đầu với Revit? Chạm vào chữ gạch chân chấm để xem nghĩa.</p></div></div>`:""}
  <ul class="tasks" id="tasks">${tasks}</ul>
+ ${g?guideHtml(g,lnk,isOpen(SET.detail,true),true):""}
  <div id="wkDone">${doneCard(w)}</div>
  <div id="tdReview">${reviewCard()}</div>
  <hr class="dim">
@@ -136,6 +158,16 @@ export function initToday(){
  root.addEventListener("toggle",e=>{if(e.target.matches("details.fold"))emit("detail")},true);
  window.addEventListener("pagehide",flushNote);
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushNote()});
+ // Ảnh lỗi (offline, chưa có trong cache): thay bằng ô chữ gọn. Sự kiện error không nổi bọt nên bắt ở pha capture.
+ root.addEventListener("error",e=>{
+  const im=e.target;if(!im||im.tagName!=="IMG"||!im.closest(".gfig"))return;
+  const a=im.closest(".gfig-a"),ph=document.createElement("span");
+  ph.className="gfig-off";ph.setAttribute("role","img");ph.setAttribute("aria-label","Ảnh cần mạng: "+(im.alt||""));
+  ph.innerHTML=icon("img")+"<span>Ảnh cần mạng</span>";
+  a.replaceChildren(ph);
+ },true);
+ const vidNote=()=>{const n=$("#gvidOff");if(n)n.hidden=isOnline()};
+ window.addEventListener("online",vidNote);window.addEventListener("offline",vidNote);
  on("install",()=>{const b=$("#tdBanners");if(b)b.innerHTML=banners()});
  on("quiz",()=>{const r=$("#tdReview");if(r)r.innerHTML=reviewCard()});
  on("persist",()=>{const b=$("#tdBanners");if(b&&!!b.querySelector(".banner.danger")!==flags.saveFailed)b.innerHTML=banners()});

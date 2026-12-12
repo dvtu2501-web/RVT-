@@ -176,3 +176,35 @@
 .key-row .btn{flex:none}
 .steps{margin:var(--s-2) 0 0;padding-left:var(--s-5);display:grid;gap:var(--s-1)}
 .bep-actions{margin-top:var(--s-4)}
+
+/* Hướng dẫn kèm tuần */
+.gtips{list-style:none;margin:var(--s-2) 0 0;padding:0}
+.gtip{display:grid;grid-template-columns:8.5rem 1fr;gap:var(--s-3);padding:var(--s-3) 0;border-top:1px solid var(--border)}
+.gtip:first-child{border-top:0}
+.gtip-l{display:flex;align-items:flex-start;gap:var(--s-2);font-weight:600;color:var(--text)}
+.gtip-l .ic{margin-top:2px}
+.gtip-loi .gtip-l .ic{color:var(--danger)}
+.gtip-meo .gtip-l .ic{color:var(--accent)}
+.gtip-kt .gtip-l .ic{color:var(--ok)}
+.gtip-t{min-width:0;overflow-wrap:anywhere}
+.gh{margin:var(--s-4) 0 var(--s-2);font-size:var(--fs-sm,1rem)}
+.gfigs{display:grid;gap:var(--s-4);margin-top:var(--s-3)}
+.gfig{margin:0;max-width:100%}
+.gfig-a{display:block;min-height:44px}
+.gfig img{display:block;max-width:100%;height:auto;border:1px solid var(--border-strong);background:var(--surface-2)}
+.gfig figcaption{display:grid;gap:var(--s-1);margin-top:var(--s-2)}
+.gfig-src{font-size:var(--fs-xs);color:var(--text-2)}
+.gfig-src a{display:inline-block;padding:var(--s-2) 0}
+/* Màn hẹp: ảnh thu nhỏ khó đọc chữ, nhắc bấm để mở ảnh gốc */
+.gfig-zoom{display:none;font-size:var(--fs-xs);color:var(--text-2)}
+@media (max-width:639px){.gfig-zoom{display:block}}
+.gfig-off{display:flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:96px;padding:var(--s-3);border:1px dashed var(--border-strong);background:var(--surface-2);color:var(--text-2)}
+.gvids{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+.gvid{display:flex;align-items:center;gap:var(--s-3);min-height:48px;padding:var(--s-2) var(--s-3);border:1px solid var(--border-strong);border-radius:var(--r-2);background:var(--surface);color:var(--text);text-decoration:none}
+.gvid:hover{background:var(--surface-2)}
+.gvid .ic{color:var(--accent)}
+.gvid-m{display:grid;min-width:0;flex:1}
+.gvid-t{font-weight:600;overflow-wrap:anywhere;text-decoration:underline}
+.gvid-c{font-size:var(--fs-xs);color:var(--text-2)}
+.gvid-n{flex:none;font-size:var(--fs-xs);color:var(--text-2);border:1px solid var(--border-strong);padding:0 var(--s-2)}
+@media (max-width:600px){.gtip{grid-template-columns:1fr;gap:var(--s-1)}}
