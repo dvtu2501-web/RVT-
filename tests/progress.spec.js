@@ -3,7 +3,7 @@ import fs from "node:fs";
 
 test("tích việc lưu vào localStorage và còn sau khi tải lại", async ({page}) => {
   await page.goto("./");
-  await page.locator("#tasks .tk").first().click();
+  await page.locator("#tasks .tk input").first().check();
   await expect(page.locator("#tasks input").first()).toBeChecked();
   expect((await ls(page, "rrl-state")).done["0-0"]).toBe(true);
   await page.reload();
@@ -44,7 +44,7 @@ async function exportFile(page) {
 
 test("xuất tiến độ ra file đúng dạng và không chứa khóa API", async ({page}) => {
   await page.goto("./");
-  await page.locator("#tasks .tk").first().click();
+  await page.locator("#tasks .tk input").first().check();
   await page.goto("./#cai-dat");
   await page.locator("#apiKey").fill("sk-ant-bi-mat-123");
   await page.locator("#keySave").click();
@@ -60,8 +60,8 @@ test("xuất tiến độ ra file đúng dạng và không chứa khóa API", as
 
 test("nạp lại file đã xuất thì gộp được; file sai dạng hoặc quá lớn bị từ chối", async ({page}) => {
   await page.goto("./");
-  await page.locator("#tasks .tk").nth(0).click();
-  await page.locator("#tasks .tk").nth(1).click();
+  await page.locator("#tasks .tk input").nth(0).check();
+  await page.locator("#tasks .tk input").nth(1).check();
   const {text} = await exportFile(page);
 
   // Xóa bản trên máy rồi nạp lại file

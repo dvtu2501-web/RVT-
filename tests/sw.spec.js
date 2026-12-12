@@ -15,7 +15,7 @@ test("service worker cài được và app mở lại được khi offline", asy
   await page.reload();
   await expect(page.locator("#weekTitle")).toContainText("Tuần 0");
   await expect(page.locator("#net")).toBeVisible(); // chip "Không có mạng"
-  await page.locator("#tasks .tk").first().click(); // vẫn lưu được khi offline
+  await page.locator("#tasks .tk input").first().click(); // vẫn lưu được khi offline
   await expect(page.locator("#tasks input").first()).toBeChecked();
   await page.goto("./#cai-dat");
   await expect(page.locator("#v-cai-dat")).toBeVisible();

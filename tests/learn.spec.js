@@ -263,7 +263,7 @@ test("file nạp độc: __proto__, chuỗi khổng lồ, sai kiểu bị loại
   // Bộ nhớ bị sửa tay cũng được dọn khi mở app
   await seed(page, {"rrl-state": {v: 1, done: {}, rel: {}, notes: {}, days: {}, cur: 0, t: {}, quiz: {"0-a": good, "bad id": good, "0-b": {q: 1}}}});
   expect(Object.keys((await page.evaluate(() => JSON.parse(localStorage.getItem("rrl-state")))).quiz)).toEqual(["0-a", "bad id", "0-b"]);   // chưa ghi lại
-  await page.locator("#tasks .tk").first().click();   // lần lưu kế tiếp ghi bản đã dọn
+  await page.locator("#tasks .tk input").first().click();   // lần lưu kế tiếp ghi bản đã dọn
   expect(Object.keys((await ls(page, "rrl-state")).quiz)).toEqual(["0-a"]);
 });
 
