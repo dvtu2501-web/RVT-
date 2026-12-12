@@ -208,7 +208,7 @@ kbd,.kbd{font:600 var(--fs-xs)/1 var(--font-cond);padding:3px 6px;border:1px sol
  .rb-panel:not([hidden])~.rb-panel:not([hidden]){border-left:1px solid var(--border-strong)}
  .rb-panel .rb-btn{flex:none;flex-direction:column;justify-content:center;gap:2px;min-width:68px;min-height:64px;padding:2px var(--s-3);
   border:1px solid transparent;border-radius:var(--r-2);background:none;font:600 13px/1.2 var(--font);color:var(--text)}
- .rb-panel .rb-btn:hover{background:var(--ribbon);border-color:var(--ctl-line);filter:none}
+ .rb-panel .rb-btn:hover{background:var(--hover);border-color:var(--ctl-line);filter:none}
  .rb-panel .rb-btn:active{background:var(--accent-bg);border-color:var(--accent)}
  .rb-panel .rb-btn .ic{width:24px;height:24px}
  .rb-panel .rb-btn[aria-disabled=true]:hover{border-color:transparent}
@@ -220,7 +220,7 @@ kbd,.kbd{font:600 var(--fs-xs)/1 var(--font-cond);padding:3px 6px;border:1px sol
  .rb-ask{display:flex}
  .rb-toggle{display:grid;place-items:center;position:absolute;top:calc(var(--qat-h) + env(safe-area-inset-top));right:var(--s-2);width:44px;height:var(--tab-h);padding:0;
   border:1px solid transparent;border-radius:var(--r-2);background:none;color:var(--text)}
- .rb-toggle:hover{background:var(--ribbon);border-color:var(--ctl-line)}
+ .rb-toggle:hover{background:var(--hover);border-color:var(--ctl-line)}
  .rb-toggle:focus-visible{outline-offset:-3px}
  .rb-toggle .ic{transition:transform .15s}
  .rb-toggle[aria-expanded=false] .ic{transform:rotate(180deg)}
@@ -240,14 +240,14 @@ kbd,.kbd{font:600 var(--fs-xs)/1 var(--font-cond);padding:3px 6px;border:1px sol
 .br-stage>summary::-webkit-details-marker{display:none}
 .br-stage>summary::before{content:"";flex:none;width:8px;height:8px;background:var(--text-2);clip-path:polygon(0 0,100% 50%,0 100%);transition:transform .12s}
 .br-stage[open]>summary::before{transform:rotate(90deg)}
-.br-stage>summary:hover{background:var(--chrome)}
+.br-stage>summary:hover{background:var(--hover)}
 .br-stage>summary:focus-visible{outline-offset:-3px}
 .br-sn{flex:none;color:var(--text-2);font-weight:600}
 .br-st{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .br-weeks{list-style:none;margin:0;padding:0}
 .br-wk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-2);min-height:44px;padding:0 var(--s-3) 0 var(--s-5);
  color:var(--text);text-decoration:none;font-size:var(--fs-sm)}
-.br-wk:hover{background:var(--chrome)}
+.br-wk:hover{background:var(--hover)}
 .br-wk:focus-visible{outline-offset:-3px}
 .br-n{font-weight:600;font-variant-numeric:tabular-nums}
 .br-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -259,8 +259,8 @@ kbd,.kbd{font:600 var(--fs-xs)/1 var(--font-cond);padding:3px 6px;border:1px sol
 /* Thuật ngữ trong ngăn phụ: lưới thuộc tính kiểu bảng Properties, hai cột nhãn | giá trị, hàng nhóm, viền mảnh */
 .props{width:100%;margin-top:var(--s-3);border-collapse:collapse;border:1px solid var(--border-strong);font-size:var(--fs-sm);line-height:1.5}
 .props th,.props td{padding:var(--s-2) var(--s-3);border:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
-.props .pr-g th{background:var(--chrome);font-size:var(--fs-xs);font-weight:700;color:var(--text)}
-.props tbody th[scope=row]{width:34%;background:var(--ribbon);font-weight:600;color:var(--text-2)}
+.props .pr-g th{background:var(--hover);font-size:var(--fs-xs);font-weight:700;color:var(--text)}
+.props tbody th[scope=row]{width:34%;background:var(--tint);font-weight:600;color:var(--text-2)}
 .props td{background:var(--surface)}
 #popVn{color:var(--accent);font-weight:600}
 .props+.row{margin-top:var(--s-3)}

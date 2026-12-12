@@ -1,13 +1,15 @@
 /* Design tokens: màu, chữ, khoảng cách, bo góc. Xem docs/design/dac-ta-thiet-ke.md mục 3.
-   Khung xám kiểu phần mềm BIM: --chrome (thanh QAT, hàng tab), --ribbon (dải lệnh), --canvas (vùng vẽ giấy kẻ ô).
+   Sáng: toàn app nền trắng, các vùng ngăn bằng đường kẻ mảnh. Tối: khung xám kiểu phần mềm BIM, vùng vẽ giấy kẻ ô.
    Đỏ --brand chỉ cho tem P01/C01. Mọi thứ tương tác dùng --accent; --ctx (xanh lá) chỉ cho tab ngữ cảnh. */
 :root{
- --chrome:#e6e9ec;--ribbon:#f6f7f8;--canvas:#fbfcfb;
- --bg:var(--canvas);--surface:#ffffff;--surface-2:var(--ribbon);
+ --chrome:#ffffff;--ribbon:#ffffff;--canvas:#ffffff;
+ --bg:var(--canvas);--surface:#ffffff;--surface-2:#f3f5f7;
+ /* Nền trắng toàn app: rê chuột và hàng tiêu đề bảng dùng hai sắc xám nhẹ riêng */
+ --hover:#eef1f4;--tint:#f3f5f7;
  --text:#1b1f24;--text-2:#4f5660;
  --border:#cdd2d7;--border-strong:#7d858f;--ctl-line:#7d858f;
  /* Nét bản vẽ: --ink cho khung tên, --grid cho giấy kẻ ô (ô nhỏ 8px, ô lớn 40px) */
- --ink:#2b3138;--grid:rgba(31,78,140,.055);--grid-major:rgba(31,78,140,.1);
+ --ink:#2b3138;--grid:transparent;--grid-major:transparent;
  --brand:#c8321f;
  --accent:#1f4e8c;--on-accent:#ffffff;--accent-bg:#e3ebf6;
  --ctx:#1b6430;--ctx-bg:#dcefe0;
@@ -32,7 +34,7 @@
 
 :root[data-theme=dark]{
  --chrome:#262c35;--ribbon:#313945;--canvas:#1c2128;
- --bg:#1c2128;--surface:#262c35;--surface-2:#313945;
+ --bg:#1c2128;--surface:#262c35;--surface-2:#313945;--hover:#3a4350;--tint:#313945;
  --text:#e6e9ed;--text-2:#a9b2bd;--border:#3d4753;--border-strong:#808b9a;--ctl-line:#808b9a;
  --ink:#aeb9c7;--grid:rgba(174,185,199,.06);--grid-major:rgba(174,185,199,.12);
  --brand:#ff6b55;--accent:#8db4ee;--on-accent:#0b1a2e;--accent-bg:#1c3657;--ctx:#86d39a;--ctx-bg:#1f3a28;
@@ -41,7 +43,7 @@
  --shadow-1:0 1px 2px rgba(0,0,0,.4);--shadow-2:0 8px 24px rgba(0,0,0,.6);--scrim:rgba(0,0,0,.6);color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
  --chrome:#262c35;--ribbon:#313945;--canvas:#1c2128;
- --bg:#1c2128;--surface:#262c35;--surface-2:#313945;
+ --bg:#1c2128;--surface:#262c35;--surface-2:#313945;--hover:#3a4350;--tint:#313945;
  --text:#e6e9ed;--text-2:#a9b2bd;--border:#3d4753;--border-strong:#808b9a;--ctl-line:#808b9a;
  --ink:#aeb9c7;--grid:rgba(174,185,199,.06);--grid-major:rgba(174,185,199,.12);
  --brand:#ff6b55;--accent:#8db4ee;--on-accent:#0b1a2e;--accent-bg:#1c3657;--ctx:#86d39a;--ctx-bg:#1f3a28;

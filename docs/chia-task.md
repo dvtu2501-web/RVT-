@@ -59,4 +59,4 @@ Việc 10 dùng model và effort cao nhất nên tốn nhất, chỉ chạy mộ
 
 - Mỗi việc giao cho một agent, ghi rõ: file được sửa, file không được sửa, cách kiểm tra, báo cáo cuối gồm đã làm, đã kiểm tra thật, chưa kiểm tra.
 - Không commit và không đẩy lên GitHub nếu bạn chưa đồng ý. Đẩy mã có thay đổi trong `app/` sẽ tự deploy lên bản trên mạng.
-- Sau mỗi lần sửa `app/`, tăng `VER` trong `app/sw.js` (hiện `rrl-v20`).
+- Sau mỗi lần sửa `app/`, tăng `VER` trong `app/sw.js` (hiện `rrl-v21`).
